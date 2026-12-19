@@ -1,6 +1,33 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Getting Started
+## Local development with Docker Compose
+
+On a fresh checkout, copy `.env.example` to `.env` and set `DB_PASSWORD`
+to the output of `openssl rand -hex 24`. Keep the values URL-safe because
+Compose inserts them directly into `DATABASE_URL`. Keep `.env` private.
+
+```sh
+docker compose up
+```
+
+After PostgreSQL passes its health check, the app installs dependencies
+and starts Next.js at [http://localhost:3000](http://localhost:3000).
+Source edits reload automatically. Restart the app with
+`docker compose restart app` after changing the lockfile.
+
+The app connects to `db:5432` over the Compose network. From a host SQL
+client, use `127.0.0.1:5432` with the same credentials. To open a SQL shell
+from another terminal, run
+
+```sh
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+`docker compose down` stops the stack and preserves the `pgdata` volume.
+PostgreSQL uses the initial credentials when creating that volume. Editing
+`.env` alone won't update an existing database.
+
+## Running Next.js without Docker
 
 First, run the development server:
 
