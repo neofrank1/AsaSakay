@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# Prisma client
+/generated/prisma/
+
 # production
 /build
 

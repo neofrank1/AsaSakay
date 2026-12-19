@@ -26,20 +26,20 @@ once local route and boarding data are reliable.
 
 ## Technology and implementation status
 
-The repository currently contains the Next.js starter page and local
-development setup. The route finder, database schema, and admin tools
-still need to be built.
+The database schema and import tools are in place. The home page still
+shows the starter template. Pilot verification, commuter search, and
+admin tools are pending.
 
 | Area | In the repository | Planned for the MVP |
 | --- | --- | --- |
 | Application | Next.js 16 App Router, React 19, strict TypeScript | Next.js Route Handlers for nearby searches and admin operations |
 | Interface | HeroUI v3 and Tailwind CSS 4 | Mobile route list, filters, and map controls |
-| Data | PostgreSQL 16 in Docker Compose, with `DATABASE_URL` | Server-side database client, migrations, PostGIS, and spatial indexes |
+| Data | PostgreSQL 16, PostGIS, Prisma ORM 7, SQL migrations, and spatial indexing in Docker Compose | Verified Mandaue routes and nearby search |
 | Location and maps | No map integration yet | Browser Geolocation API, MapLibre GL JS, OpenStreetMap data, and GeoJSON route paths |
 
 Keep the frontend and server logic in the existing Next.js project.
-Follow [AGENTS.md](AGENTS.md) for repository conventions and
-[README.md](README.md) for local setup.
+Follow [AGENTS.md](../AGENTS.md) for repository conventions and
+[README.md](../README.md) for local setup.
 
 ## Route matching and data quality
 

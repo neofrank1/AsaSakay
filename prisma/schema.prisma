@@ -1,0 +1,86 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  previewFeatures     = ["views"]
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// SQL migrations own the tables, PostGIS columns, grants and view.
+model Route {
+  code       String           @id
+  name       String
+  active     Boolean          @default(false)
+  source     String
+  verifiedOn DateTime?        @map("verified_on") @db.Date
+  directions RouteDirection[]
+
+  @@map("routes")
+}
+
+model RouteDirection {
+  id          String                  @id
+  routeCode   String                  @map("route_code")
+  label       String
+  destination String
+  path        Unsupported("geometry")
+  active      Boolean                 @default(false)
+  source      String
+  verifiedOn  DateTime?               @map("verified_on") @db.Date
+  route       Route                   @relation(fields: [routeCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  boardings   RouteBoardingPoint[]
+
+  @@unique([routeCode, label])
+  @@map("route_directions")
+}
+
+model BoardingPoint {
+  id           String                   @id
+  name         String
+  boardingSide String                   @map("boarding_side")
+  location     Unsupported("geography")
+  active       Boolean                  @default(false)
+  source       String
+  verifiedOn   DateTime?                @map("verified_on") @db.Date
+  boardings    RouteBoardingPoint[]
+
+  @@index([location], map: "boarding_points_location_gist", type: Gist)
+  @@map("boarding_points")
+}
+
+model RouteBoardingPoint {
+  directionId String         @map("direction_id")
+  pointId     String         @map("point_id")
+  sequence    Int
+  active      Boolean        @default(false)
+  source      String
+  verifiedOn  DateTime?      @map("verified_on") @db.Date
+  direction   RouteDirection @relation(fields: [directionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  point       BoardingPoint  @relation(fields: [pointId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([directionId, pointId])
+  @@unique([directionId, sequence])
+  @@index([pointId], map: "route_boarding_points_point_idx")
+  @@map("route_boarding_points")
+}
+
+// The inner joins preserve the link table's unique direction and point pair.
+view PublishedBoarding {
+  code         String
+  routeName    String                   @map("route_name")
+  directionId  String                   @map("direction_id")
+  label        String
+  destination  String
+  path         Unsupported("geometry")
+  pointId      String                   @map("point_id")
+  pointName    String                   @map("point_name")
+  boardingSide String                   @map("boarding_side")
+  location     Unsupported("geography")
+  sequence     Int
+
+  @@unique([directionId, pointId])
+  @@map("published_boardings")
+}

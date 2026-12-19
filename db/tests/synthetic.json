@@ -1,0 +1,28 @@
+{
+  "kind": "synthetic",
+  "code": "TEST-01",
+  "name": "Fictional test shuttle",
+  "source": "Synthetic database tests only",
+  "verifiedOn": "2025-01-01",
+  "directions": [
+    {
+      "id": "test-01-out",
+      "label": "Outbound",
+      "destination": "Test East",
+      "path": { "type": "LineString", "coordinates": [[0, 0], [0.01, 0], [0.02, 0]] },
+      "points": [
+        { "id": "test-west", "name": "West", "side": "South", "coordinates": [0, 0] },
+        { "id": "test-middle", "name": "Middle", "side": "South", "coordinates": [0.01, 0] }
+      ]
+    },
+    {
+      "id": "test-01-back",
+      "label": "Inbound",
+      "destination": "Test West",
+      "path": { "type": "LineString", "coordinates": [[0.02, 0], [0.01, 0.001], [0, 0]] },
+      "points": [
+        { "id": "test-north", "name": "Middle", "side": "North", "coordinates": [0.01, 0.001] }
+      ]
+    }
+  ]
+}

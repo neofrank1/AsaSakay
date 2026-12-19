@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16-alpine
+    image: postgis/postgis:16-3.5-alpine@sha256:47e961a569fd52ff31f0fe205ed91eeab17d9f5fff6722e6d7ea6b588748b293
     ports:
       - "127.0.0.1:5432:5432"
     environment:
@@ -19,21 +19,50 @@ services:
       timeout: 5s
       retries: 10
 
+  migrate:
+    build: ./db
+    working_dir: /app
+    environment:
+      DB_HOST: db
+      DB_USER: ${DB_USER:?Set DB_USER in .env}
+      DB_NAME: ${DB_NAME:?Set DB_NAME in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env}
+    volumes:
+      - ./package.json:/app/package.json:ro
+      - ./package-lock.json:/app/package-lock.json:ro
+      - ./db:/app/db:ro
+      - ./prisma:/app/prisma:ro
+      - ./prisma.config.ts:/app/prisma.config.ts:ro
+      - prisma_cache:/root/.cache/prisma
+      - generated:/app/generated
+      - dependencies:/app/node_modules
+    command: sh -c "npm ci --include=optional --ignore-scripts --no-audit && npm run db:generate && npm run db:migrate"
+    depends_on:
+      db:
+        condition: service_healthy
+
   app:
     image: node:26-bookworm-slim
     working_dir: /app
     ports:
       - "127.0.0.1:3000:3000"
     environment:
-      DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}"
+      DATABASE_URL: "postgresql://asasakay_app:${DB_APP_PASSWORD}@db:5432/${DB_NAME}"
     volumes:
       - .:/app
-      - /app/node_modules
+      # Hide the owner's credentials from Next.js's automatic .env loader.
+      - ./.env.example:/app/.env:ro
+      - dependencies:/app/node_modules:ro
+      - generated:/app/generated:ro
       - /app/.next
-    command: sh -c "npm ci --include=optional && npm run dev -- --hostname 0.0.0.0"
+    command: npm run dev -- --hostname 0.0.0.0
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   pgdata:
+  dependencies:
+  generated:
+  prisma_cache:
