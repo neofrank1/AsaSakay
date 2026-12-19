@@ -1,5 +1,7 @@
 # Repository Guidelines
 
+**Read [GOAL.md](GOAL.md) before starting any work on this project.**
+
 ## Project Structure & Module Organization
 
 This project uses the Next.js App Router, React, and TypeScript. Edit `app/page.tsx` for the home page and `app/layout.tsx` for shared markup, fonts, and metadata. Add routes under `app/` following the folder structure of the URL. For example, `app/routes/page.tsx` serves `/routes`.
