@@ -26,16 +26,15 @@ once local route and boarding data are reliable.
 
 ## Technology and implementation status
 
-The database schema, import tools, nearby search, and direction APIs are
-in place. The home page still shows the starter template. Pilot verification,
-the commuter interface, and admin tools are pending.
+The commuter interface, nearby search, direction paths, and import tools
+are in place. Pilot verification and admin tools are pending.
 
 | Area | In the repository | Planned for the MVP |
 | --- | --- | --- |
 | Application | Next.js 16 App Router, React 19, strict TypeScript, nearby search and direction handlers | Protected admin operations |
-| Interface | HeroUI v3 and Tailwind CSS 4 | Mobile route list, filters, and map controls |
+| Interface | HeroUI v3 and Tailwind CSS 4, mobile route list, filters, and map controls | Admin forms |
 | Data | PostgreSQL 16, PostGIS, Prisma ORM 7, Prisma Migrate, and spatial indexing in Docker Compose | Verified Mandaue routes |
-| Location and maps | GeoJSON direction paths | Browser Geolocation API, MapLibre GL JS, and OpenStreetMap data |
+| Location and maps | Browser geolocation, manual pins, MapLibre GL JS, OpenStreetMap, and GeoJSON paths | Field checks in Mandaue |
 
 Keep the frontend and server logic in the existing Next.js project.
 Follow [AGENTS.md](../AGENTS.md) for repository conventions and
@@ -61,7 +60,7 @@ Follow [AGENTS.md](../AGENTS.md) for repository conventions and
 - [x] **Implement nearby search.** Check points inside, exactly on, and
   outside the radius. Exclude inactive routes and verify that opposite
   directions return their own boarding points.
-- [ ] **Build the mobile experience.** Test GPS and manual selection,
+- [x] **Build the mobile experience.** Test GPS and manual selection,
   destination filtering, empty results, and agreement between the list
   and the map on mobile and desktop in light and dark modes.
 - [ ] **Support route maintenance.** Let authorized administrators manage

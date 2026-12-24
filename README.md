@@ -21,8 +21,7 @@ docker compose up
 
 Compose starts PostgreSQL 16 with PostGIS, installs dependencies,
 generates Prisma Client, and runs `prisma migrate deploy`. Once the migration service exits
-successfully, open [Next.js](http://localhost:3000). The home page is
-still the starter page. The app connects as `asasakay_app` through
+successfully, open [AsaSakay](http://localhost:3000). The app connects as `asasakay_app` through
 `DATABASE_URL` at `db:5432`. Only reviewed boarding data is readable.
 
 Source edits reload automatically. After changing the lockfile, run
@@ -31,6 +30,26 @@ The `pgdata` volume survives shutdown. Keep its credentials stable.
 
 See [database operations](db/README.md) for migrations, tests, the
 [JTransit inventory](db/inventory/jtransit.json), and reviewed imports.
+
+## Commuter map
+
+Use GPS on localhost or HTTPS, or choose a starting point on the map.
+The initial Mandaue view does not trigger a search. Pick a radius, then
+filter nearby results by destination and select a boarding point to view
+the direction's path. Expect empty results until verified routes are imported.
+
+MapLibre GL JS loads the [OpenFreeMap Liberty style](https://openfreemap.org/quick_start/)
+directly in the browser. No API key is required. Map requests reveal the
+viewed area to the tile provider. Precise starting coordinates go to the
+nearby endpoint in a POST body and stay out of persistent app storage.
+
+If tiles fail, `public/mandaue.webp` provides a lower-detail local overview.
+Without WebGL the overview supports manual taps, but route lines require WebGL.
+The overview was rendered from the December 20, 2026 OpenFreeMap tiles
+at zoom 12, columns 3457–3458 and rows 1929–1930. Retain map attribution
+for [OpenFreeMap](https://openfreemap.org/), [OpenMapTiles](https://openmaptiles.org/),
+and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
 
 ## Nearby search API
 

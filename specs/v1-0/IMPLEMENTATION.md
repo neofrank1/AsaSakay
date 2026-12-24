@@ -12,10 +12,10 @@ verified Mandaue routes. Keep the search public and the destination optional.
 
 | Already in place | Work remaining |
 | --- | --- |
-| Next.js 16 App Router, React 19, strict TypeScript, public route APIs | Replace the starter page and metadata. Add protected admin operations. |
-| HeroUI v3 and Tailwind CSS 4 | Build the location controls, results, interactive map, and admin forms. |
+| Next.js 16 App Router, React 19, strict TypeScript, public route APIs | Add protected admin operations. |
+| HeroUI v3, Tailwind CSS 4, and MapLibre commuter interface | Build admin forms. |
 | Docker Compose, PostgreSQL 16 with PostGIS, migrations, persistent `pgdata`, app `DATABASE_URL` | Verify the pilot inventory before publication. |
-| ESLint, production build, database and public API tests | Test the commuter interface and admin permissions. |
+| ESLint, production build, database and public API tests | Test admin permissions and run the Mandaue field checks. |
 
 The paths, API contracts, and tools below are proposed implementation
 choices. Check off each stage only when its acceptance checks pass.
@@ -109,19 +109,19 @@ exercise both handlers and their queries with synthetic boarding points.
 
 ## 3. Build the mobile commuter experience
 
-- [ ] Replace the starter content in `app/page.tsx` and metadata in
+- [x] Replace the starter content in `app/page.tsx` and metadata in
   `app/layout.tsx`. Keep the page shell server-rendered. Put browser
   geolocation, map interaction, and search state in client components
   under `app/components/`.
-- [ ] Offer **Use my location** and **Choose on map** immediately. On
+- [x] Offer **Use my location** and **Choose on map** immediately. On
   denial, timeout, or GPS failure, keep manual selection available.
   Center the initial map on Mandaue without treating its center as the
   commuter's location.
-- [ ] Use HeroUI for radius, destination, and result controls. Keep the
+- [x] Use HeroUI for radius, destination, and result controls. Keep the
   list usable if map tiles fail. Distinguish loading, network errors,
   and no verified coverage. Offer retry, a wider radius, or a new pin
   as appropriate.
-- [ ] Add MapLibre GL JS and choose an OpenStreetMap-based tile provider
+- [x] Add MapLibre GL JS and choose an OpenStreetMap-based tile provider
   with suitable usage terms and attribution. Show the origin, boarding
   point, and full selected path with labels and colors. Keep selection
   synchronized by direction and point IDs. Ignore stale responses after
@@ -131,6 +131,10 @@ exercise both handlers and their queries with synthetic boarding points.
 same options. On mobile and desktop, in light and dark modes, verify the
 list and map agree after switching directions, moving the pin, and clearing
 filters. Confirm the flow works without registration or a destination.
+
+Browser checks used simulated geolocation and synthetic PostGIS data.
+See [commuter map setup](../../README.md#commuter-map) for the live tile
+source and fallback coverage. Real-device checks remain in Phase 5.
 
 ## 4. Add protected route maintenance
 
