@@ -14,6 +14,7 @@
     "db:migrate:dev": "npm run db:role && prisma migrate dev",
     "db:migrate:status": "prisma migrate status",
     "db:import": "node --env-file-if-exists=.env db/import.mjs",
+    "test": "npm run test:db && node --env-file-if-exists=.env --conditions=react-server --test tests/*.test.mjs",
     "test:db": "node --env-file-if-exists=.env --test db/tests/*.test.mjs"
   },
   "dependencies": {

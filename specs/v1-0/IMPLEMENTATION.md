@@ -12,10 +12,10 @@ verified Mandaue routes. Keep the search public and the destination optional.
 
 | Already in place | Work remaining |
 | --- | --- |
-| Next.js 16 App Router, React 19, strict TypeScript | Replace the starter page and metadata. Add Route Handlers in the same app. |
+| Next.js 16 App Router, React 19, strict TypeScript, public route APIs | Replace the starter page and metadata. Add protected admin operations. |
 | HeroUI v3 and Tailwind CSS 4 | Build the location controls, results, interactive map, and admin forms. |
 | Docker Compose, PostgreSQL 16 with PostGIS, migrations, persistent `pgdata`, app `DATABASE_URL` | Verify the pilot inventory before publication. |
-| ESLint and production build scripts | Add automated tests for matching, API behavior, and permissions. |
+| ESLint, production build, database and public API tests | Test the commuter interface and admin permissions. |
 
 The paths, API contracts, and tools below are proposed implementation
 choices. Check off each stage only when its acceptance checks pass.
@@ -75,29 +75,29 @@ can represent different outbound and return paths and boarding points.
 
 ## 2. Implement and test nearby search
 
-- [ ] Add `POST /api/routes/nearby` in `app/api/routes/nearby/route.ts`.
+- [x] Add `POST /api/routes/nearby` in `app/api/routes/nearby/route.ts`.
   Accept latitude, longitude, optional radius in meters (default 300),
-  and an optional destination. Validate coordinates and enforce a bounded,
-  positive radius. Return 400 for invalid input and an empty list for a
+  and an optional destination. Validate coordinates and enforce a positive
+  radius up to 2,000 meters. Return 400 for invalid input and an empty list for a
   valid search with no matches.
-- [ ] In `lib/server/routes.ts`, use parameterized SQL. Build the search
+- [x] In `lib/server/routes.ts`, use parameterized SQL. Build the search
   point in longitude, latitude order. Use
   [ST_DWithin](https://postgis.net/docs/ST_DWithin.html) on boarding
   locations. Require active, verified records across all four tables.
   Filter by the direction's destination, then sort by unrounded
   `ST_Distance` with stable ID tie-breakers.
-- [ ] Return one result per eligible direction and boarding point. Include
+- [x] Return one result per eligible direction and boarding point. Include
   IDs, route code and name, direction, destination, point name and coordinates,
   and straight-line distance in meters. Fetch the selected direction's
   path as GeoJSON from `GET /api/directions/[id]`. Apply the same publication
   rules to direct requests.
-- [ ] Keep commuter coordinates out of URLs, logs, analytics, and persistent
+- [x] Keep commuter coordinates out of URLs, logs, analytics, and persistent
   storage. Set `Cache-Control: no-store` on search responses. Never persist
   individual searches through Next.js caching.
 
-**Check** the following cases against real PostGIS using a proposed
-`npm test` script and Node's test runner. Exercise the HTTP handlers as
-well as the query.
+**Check** the following cases against real PostGIS with
+`DB_NAME=asasakay_test npm test`. The [API tests](../../tests/routes.test.mjs)
+exercise both handlers and their queries with synthetic boarding points.
 
 | Case | Expected result |
 | --- | --- |

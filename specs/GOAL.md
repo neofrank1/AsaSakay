@@ -26,16 +26,16 @@ once local route and boarding data are reliable.
 
 ## Technology and implementation status
 
-The database schema and import tools are in place. The home page still
-shows the starter template. Pilot verification, commuter search, and
-admin tools are pending.
+The database schema, import tools, nearby search, and direction APIs are
+in place. The home page still shows the starter template. Pilot verification,
+the commuter interface, and admin tools are pending.
 
 | Area | In the repository | Planned for the MVP |
 | --- | --- | --- |
-| Application | Next.js 16 App Router, React 19, strict TypeScript | Next.js Route Handlers for nearby searches and admin operations |
+| Application | Next.js 16 App Router, React 19, strict TypeScript, nearby search and direction handlers | Protected admin operations |
 | Interface | HeroUI v3 and Tailwind CSS 4 | Mobile route list, filters, and map controls |
-| Data | PostgreSQL 16, PostGIS, Prisma ORM 7, Prisma Migrate, and spatial indexing in Docker Compose | Verified Mandaue routes and nearby search |
-| Location and maps | No map integration yet | Browser Geolocation API, MapLibre GL JS, OpenStreetMap data, and GeoJSON route paths |
+| Data | PostgreSQL 16, PostGIS, Prisma ORM 7, Prisma Migrate, and spatial indexing in Docker Compose | Verified Mandaue routes |
+| Location and maps | GeoJSON direction paths | Browser Geolocation API, MapLibre GL JS, and OpenStreetMap data |
 
 Keep the frontend and server logic in the existing Next.js project.
 Follow [AGENTS.md](../AGENTS.md) for repository conventions and
@@ -58,7 +58,7 @@ Follow [AGENTS.md](../AGENTS.md) for repository conventions and
 
 - [ ] **Prepare the data.** Enable PostGIS in local development, create
   the schema, and load a small set of verified Mandaue City routes.
-- [ ] **Implement nearby search.** Check points inside, exactly on, and
+- [x] **Implement nearby search.** Check points inside, exactly on, and
   outside the radius. Exclude inactive routes and verify that opposite
   directions return their own boarding points.
 - [ ] **Build the mobile experience.** Test GPS and manual selection,

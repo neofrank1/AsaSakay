@@ -172,9 +172,12 @@ the tests from the host. Leave the application's `DB_NAME` unchanged in `.env`.
 
 ```sh
 docker compose exec -T db sh -c 'createdb -U "$POSTGRES_USER" -T template0 asasakay_test'
-DB_NAME=asasakay_test npm run test:db
+DB_NAME=asasakay_test npm test
 ```
 
 Both the test runner and the synthetic importer enforce the test database
-name. The tests repeat migrations and imports, verify distinct trips and
-permissions, exercise the publication rules, and check rollback.
+name. `npm test` runs the database suite first, then calls both Next.js
+handlers with the restricted app role against that same test database.
+It checks distance boundaries, filtering, publication, and GeoJSON paths.
+Use `DB_NAME=asasakay_test npm run test:db` for migrations, imports,
+permissions, and rollback checks alone.

@@ -32,7 +32,7 @@ Use HeroUI v3 for UI components. Import components directly, for example `import
 
 ## Testing Guidelines
 
-Run `DB_NAME=asasakay_test npm run test:db` against the dedicated test database. Keep unverified routes in `db/inventory/`. For application changes, run `npm run lint` and `npm run build`, then exercise affected routes locally. For UI changes, check mobile and desktop widths in both light and dark modes.
+Run `DB_NAME=asasakay_test npm test` for the database and API suites against the dedicated test database. Keep unverified routes in `db/inventory/`. For application changes, run `npm run lint` and `npm run build`, then exercise affected routes locally. For UI changes, check mobile and desktop widths in both light and dark modes.
 
 ## Commit & Pull Request Guidelines
 
