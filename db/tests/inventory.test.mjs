@@ -16,8 +16,8 @@ function run(...args) {
 }
 
 test("migrations and route imports are repeatable", async (t) => {
-  run("db/migrate.mjs");
-  assert.match(run("db/migrate.mjs"), /No pending migrations/);
+  execFileSync("npm", ["run", "db:migrate"], { stdio: "inherit" });
+  execFileSync("npm", ["run", "db:migrate"], { stdio: "inherit" });
   run("db/import.mjs", fixture);
   run("db/import.mjs", fixture);
 
@@ -25,6 +25,13 @@ test("migrations and route imports are repeatable", async (t) => {
   const app = databaseClient(true);
   t.after(() => owner.$disconnect());
   t.after(() => app.$disconnect());
+
+  const [{ applied }] = await owner.$queryRaw`
+    SELECT count(*)::int AS applied FROM _prisma_migrations
+    WHERE migration_name = '0001_route_inventory' AND finished_at IS NOT NULL
+      AND rolled_back_at IS NULL
+  `;
+  assert.equal(applied, 1);
 
   const rows = await app.$queryRaw`
     SELECT label, boarding_side, ST_AsText(path) AS path
@@ -53,7 +60,7 @@ test("migrations and route imports are repeatable", async (t) => {
     for (const operation of [
       app.$executeRaw`SELECT * FROM routes`,
       app.$executeRaw`DELETE FROM routes WHERE false`,
-      app.$executeRaw`SELECT * FROM schema_migrations`,
+      app.$executeRaw`SELECT * FROM _prisma_migrations`,
       app.$executeRaw`CREATE TABLE public.forbidden (id int)`,
     ]) {
       await assert.rejects(operation, (error) => error.meta?.code === "42501" ||

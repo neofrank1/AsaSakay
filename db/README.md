@@ -2,15 +2,15 @@
 
 Run commands from the project root. Follow the [setup guide](../README.md)
 first. The Compose migration service installs the locked packages and applies
-[SQL migrations](migrations/) before Next.js starts. For host commands use
+[Prisma migrations](../prisma/migrations/) before Next.js starts. For host commands use
 Node.js 22.18 or later and `npm ci`. The tools read `.env` and default to
 `127.0.0.1:5432`. Override `DB_HOST` or `DB_PORT` for an isolated server.
 
 ## Migrations and access
 
-Run `npm run db:migrate` with the database running. Add migrations in ascending
-order, for example `002_add_column.sql`. Applied files are checksummed. Add
-a new migration to change the schema. A failed batch rolls back together.
+Run `npm run db:migrate` with the database running. It prepares the app role,
+runs `prisma migrate deploy`, and verifies read access as the app. Check
+the deployed history with `npm run db:migrate:status`.
 
 `DB_USER` owns the local database. Reserve its credentials for administration,
 migrations, and reviewed imports. The Next.js container receives a restricted
@@ -18,6 +18,41 @@ migrations, and reviewed imports. The Next.js container receives a restricted
 view, which requires active, verified records at every join. The role is
 shared across databases in one cluster. Changing a password in `.env`
 does not rotate an existing role's password.
+
+### Creating a migration
+
+1. Edit [schema.prisma](../prisma/schema.prisma) on the host. Run
+   `npm run db:migrate:dev -- --name add_route_field --create-only`
+   with a descriptive name. Use a development database only. Prisma
+   normally creates a temporary shadow database. If you set
+   `SHADOW_DATABASE_URL`, use a separate disposable database.
+2. Review the generated `prisma/migrations/<timestamp>_<name>/migration.sql`.
+   Preserve the exact PostGIS geometry types and SRIDs, check constraints,
+   view definition, and grants when changing affected objects. These
+   details need custom SQL. Never edit an already applied migration.
+3. Run `npm run db:migrate`, then `npm run db:generate`. Commit the migration
+   and schema together. Use `prisma migrate deploy` through the npm script
+   in Compose. Avoid `db push`, which bypasses migration history.
+
+### Existing databases
+
+Skip this step for new databases and installations that already have a
+Prisma baseline. For a database created by the previous runner, start only
+`db`, make a backup, and run `npm ci` on the host. Confirm that the legacy
+`schema_migrations` table has just one row, `001_route_inventory.sql`, with
+the same SHA-256 checksum as the [baseline](../prisma/migrations/0001_route_inventory/migration.sql).
+Confirm the PostGIS extension, view and grants are present before marking
+the migration applied. Stop if the history or schema differs.
+
+```sh
+npx prisma migrate resolve --applied 0001_route_inventory
+npm run db:migrate
+npm run db:migrate:status
+```
+
+Prisma tracks changes in `_prisma_migrations`. The old `schema_migrations`
+table remains as an archive. The CLI configuration excludes it from schema
+changes using Prisma's experimental external tables support.
 
 ## Prisma ORM
 
@@ -40,9 +75,6 @@ and the read-only view. Only the view is available to the app role.
 Use Prisma's tagged `$queryRaw` and `$executeRaw` for PostGIS operations.
 Convert spatial results to ordinary values such as `ST_AsGeoJSON(path)::json`.
 
-Keep schema changes in `db/migrations/`. Do not run `prisma db push` or
-Prisma Migrate against this database. Update the Prisma schema alongside
-the SQL, run `npx prisma validate`, then `npm run db:generate` on the host.
 Compose regenerates the container client during startup. After schema
 edits, run `docker compose run --rm --no-deps migrate npm run db:generate`
 to refresh it with the current dependencies.
@@ -60,7 +92,7 @@ source tree and check that the archive is readable.
 ```sh
 umask 077
 backup="$HOME/asasakay-$(date +%Y%m%d-%H%M%S).dump"
-docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc --no-acl' > "$backup"
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$backup"
 docker compose exec -T db pg_restore --list < "$backup"
 ```
 
@@ -72,18 +104,19 @@ database before running migrations.
 ```sh
 restore="asasakay-restore-$(date +%s)"
 docker compose -p "$restore" up -d --wait db
-docker compose -p "$restore" exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error' < "$backup"
+npm run db:role
+docker compose -p "$restore" exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --exit-on-error' < "$backup"
+# For a legacy dump, complete the baseline procedure above before continuing.
 npm run db:migrate
-npm run db:migrate
+npm run db:migrate:status
 docker compose -p "$restore" restart db
 docker compose -p "$restore" up -d --wait db
-docker compose -p "$restore" exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT * FROM schema_migrations"'
+docker compose -p "$restore" exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT migration_name, finished_at FROM _prisma_migrations"'
 ```
 
-Compare known records and counts against the original. The second migration
-run should report no pending migrations. This procedure was tested with a
-pre-migration PostgreSQL 16 dump. For an already migrated database, also
-restore the runtime role and its grants before opening the app. Stop the
+Compare known records and counts against the original. Prisma should report
+that the schema is up to date. Keep grants in the backup so the restricted
+role can read the view after restoration. Stop the
 rehearsal with `docker compose -p "$restore" down`. Avoid `down -v` on any
 project whose data you want to keep.
 

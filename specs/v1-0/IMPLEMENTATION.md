@@ -40,9 +40,9 @@ fixtures while local verification is underway.
 - [x] Map the inventory tables and published boarding view in
   [Prisma ORM](../../prisma/schema.prisma). Test the restricted client's
   access to the view and PostGIS.
-- [x] Add versioned SQL migrations under `db/migrations/` and the
-  `npm run db:migrate` command. Enable PostGIS through a migration so
-  existing databases can be upgraded as well as new ones.
+- [x] Use [Prisma Migrate](../../prisma/migrations/) through `npm run db:migrate`.
+  Preserve existing installations with a baseline and enable PostGIS on
+  fresh databases.
 
 **Check** that a clean database and a restored copy both migrate successfully,
 a second run has no pending migrations, and data survives a Compose restart.

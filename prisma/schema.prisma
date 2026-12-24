@@ -9,7 +9,7 @@ datasource db {
   provider = "postgresql"
 }
 
-// SQL migrations own the tables, PostGIS columns, grants and view.
+// Preserve the PostGIS types, check constraints, grants and view in Prisma migrations.
 model Route {
   code       String           @id
   name       String

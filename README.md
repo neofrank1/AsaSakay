@@ -11,6 +11,7 @@ Read the [project goal](specs/GOAL.md) and [implementation plan](specs/v1-0/IMPL
    Run `openssl rand -hex 24` twice to generate them. Keep `.env` private.
 2. If upgrading an existing database, keep its original owner, name, and
    password. Add `DB_APP_PASSWORD` and [back up before switching images](db/README.md#backup-and-restore).
+   Databases created by the old SQL runner need a [one-time baseline](db/README.md#existing-databases).
 3. Run the following from the repository root.
 
 ```sh
@@ -19,7 +20,7 @@ docker compose up
 ```
 
 Compose starts PostgreSQL 16 with PostGIS, installs dependencies,
-generates Prisma Client, and runs SQL migrations. Once the migration service exits
+generates Prisma Client, and runs `prisma migrate deploy`. Once the migration service exits
 successfully, open [Next.js](http://localhost:3000). The home page is
 still the starter page. The app connects as `asasakay_app` through
 `DATABASE_URL` at `db:5432`. Only reviewed boarding data is readable.

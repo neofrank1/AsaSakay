@@ -9,7 +9,10 @@
     "lint": "eslint",
     "postinstall": "npm run db:generate",
     "db:generate": "prisma generate",
-    "db:migrate": "node --env-file-if-exists=.env db/migrate.mjs",
+    "db:role": "node --env-file-if-exists=.env db/prepare-role.mjs",
+    "db:migrate": "npm run db:role && prisma migrate deploy && node --env-file-if-exists=.env db/verify-access.mjs",
+    "db:migrate:dev": "npm run db:role && prisma migrate dev",
+    "db:migrate:status": "prisma migrate status",
     "db:import": "node --env-file-if-exists=.env db/import.mjs",
     "test:db": "node --env-file-if-exists=.env --test db/tests/*.test.mjs"
   },

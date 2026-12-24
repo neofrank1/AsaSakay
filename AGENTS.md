@@ -14,7 +14,7 @@ Copy `.env.example` to `.env` for local Docker Compose development. Set `DB_USER
 
 - `docker compose up` starts PostgreSQL 16 with PostGIS, runs migrations, then starts Next.js.
 - `docker compose down` preserves `pgdata`.
-- `npm run db:migrate` applies SQL migrations. Follow [database instructions](db/README.md) for imports and backups.
+- `npm run db:migrate` deploys Prisma migrations. See [database instructions](db/README.md) for creating migrations, imports, and backups.
 - `npm run db:generate` refreshes Prisma Client. Use `getPrisma()` for all application queries.
 - `npm ci` installs dependencies from `package-lock.json`.
 - `npm run dev` starts the development server at `http://localhost:3000`.
