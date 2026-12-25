@@ -57,7 +57,7 @@ npm run preview:check
 - The optional [preview stack](preview/compose.yml) serves the production
   build on HTTPS port 3443. With no IP argument it uses loopback. The
   commuter process receives only the public database connection. The
-  proxy allows the commuter page, static assets and public route endpoints.
+  proxy allows the finder, route directory, static assets and public route endpoints.
   Keep both the admin app and PostgreSQL bound to loopback.
 - The startup script prints the preview URL and certificate fingerprint.
   Transfer **only** `~/.local/state/asasakay/preview/phone.crt` directly
@@ -78,6 +78,15 @@ npm run preview:check
   Remove the temporary trust certificate from the phone when finished.
   Restart the preview and transfer the new certificate if the address
   changes or the seven-day certificate expires.
+
+## Public route directory
+
+Open [Routes](http://localhost:3000/routes) without signing in. Search by
+jeepney code or stop name and expand a listing to see the stop order in
+each direction. The directory labels the public JTransit snapshot as
+**Unverified**. It excludes planner coordinates and private admin edits.
+Refreshing the snapshot and rebuilding updates the directory independently
+of the verification and publication controls for nearby search.
 
 ## Route administration
 
@@ -109,8 +118,8 @@ marks the route's trip-planner location where available. It does not identify
 a boarding side. In **Add stops**, select a reference name before placing
 each confirmed boarding point.
 
-Keep these leads private until reviewed. Importing creates no paths or
-boarding points. Confirm route names, both directions and boarding sides
+Admin drafts stay private. Importing creates no paths or boarding points.
+Confirm route names, both directions and boarding sides
 locally before using **Review**. See [source attribution and the separate
 reviewed import](db/README.md#route-review).
 

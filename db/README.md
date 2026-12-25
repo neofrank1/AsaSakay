@@ -160,8 +160,9 @@ saved HTML, run `node db/inventory/collect.mjs <folder>` with `routes.html`
 and `pages/<code>.html` inside that folder. An empty
 directions list means the page exposed no ordered stop list. The [dashboard import](../README.md#import-jtransit-drafts)
 uses this saved snapshot to create missing inactive route records.
-Unverified stop names and the optional `plannerPin` from each route's
-trip-planner link remain in the snapshot, outside public results. Never
+The [public directory](../README.md#public-route-directory) lists unverified
+codes and stop names. The optional `plannerPin` from each route's trip-planner
+link stays in the admin preview. Neither feeds nearby search. Never
 reuse a pin across routes based on matching names. See the
 [GeoJSON preview](../README.md#preview-a-route-file) for user-supplied paths.
 Refresh the listing file and rebuild the app to use a new snapshot in production.

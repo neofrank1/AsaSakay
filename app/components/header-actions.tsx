@@ -1,7 +1,8 @@
 "use client";
 
 import { Button, Modal } from "@heroui/react";
-import { CircleHelp, Moon, Sun } from "lucide-react";
+import { CircleHelp, ListOrdered, Map, Moon, Sun } from "lucide-react";
+import Link from "next/link";
 
 function toggleTheme() {
   const root = document.documentElement;
@@ -10,10 +11,13 @@ function toggleTheme() {
   root.dataset.theme = dark ? "light" : "dark";
 }
 
-export function HeaderActions() {
+export function HeaderActions({ directory = false }: { directory?: boolean }) {
   return (
     <div className="ml-auto flex items-center gap-2">
-      <Modal>
+      <Link className="route-nav flex items-center gap-1.5" href={directory ? "/" : "/routes"} prefetch={false}>
+        {directory ? <><Map size={18} /> Route finder</> : <><ListOrdered size={18} /> Routes</>}
+      </Link>
+      {!directory && <Modal>
         <Button variant="ghost" className="help" aria-label="How it works">
           <CircleHelp size={19} /><span>How it works</span>
         </Button>
@@ -28,12 +32,12 @@ export function HeaderActions() {
                   <li>Pick a search radius. Distances are straight lines to verified boarding points, so walking may take longer.</li>
                   <li>Filter by destination or select any result to see the boarding side and full route in that direction.</li>
                 </ol>
-                <p>Coverage starts in Mandaue City. Only locally verified routes appear.</p>
+                <p>Nearby search covers verified boarding points in Mandaue City. Browse Routes for unverified listings across Cebu.</p>
               </Modal.Body>
             </Modal.Dialog>
           </Modal.Container>
         </Modal.Backdrop>
-      </Modal>
+      </Modal>}
       <Button isIconOnly variant="ghost" className="theme" aria-label="Switch color theme" onPress={toggleTheme}>
         <Sun size={19} className="sun" /><Moon size={19} className="moon" />
       </Button>

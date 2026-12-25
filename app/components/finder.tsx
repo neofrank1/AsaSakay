@@ -3,6 +3,7 @@
 import { Button, Label, ListBox, Select, Spinner, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { ArrowLeft, ChevronRight, LocateFixed, MapPin, MapPinned, Radius, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { NearbyBoarding } from "@/lib/server/routes";
 import { RouteMap } from "./route-map";
 
@@ -162,6 +163,9 @@ export function Finder() {
                       Widen to {distance(wider)}
                     </Button>}
                     <Button className="secondary" onPress={choose}>Move starting point</Button>
+                    <Link className="block mt-3 text-sm underline" href="/routes" prefetch={false}>
+                      Browse unverified routes
+                    </Link>
                   </div>
                 ) : (
                   <>

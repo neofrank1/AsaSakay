@@ -6,6 +6,7 @@ import { request } from "node:https";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
+import inventory from "../db/inventory/jtransit.json" with { type: "json" };
 
 const compose = (...args) => execFileSync("docker",
   ["compose", "-f", "docker-compose.yml", "-f", "preview/compose.yml", ...args], { encoding: "utf8" });
@@ -31,8 +32,13 @@ async function check(path, status, data) {
   return content;
 }
 
-assert.match(await check("/", 200), /AsaSakay/);
-for (const path of ["/admin", "/api/admin/routes", "/api/auth/get-session", "/.env"]) await check(path, 404);
+assert.match(await check("/", 200), /href="\/routes"/);
+const directory = await check("/routes", 200);
+assert.match(directory, /Unverified/);
+assert.doesNotMatch(directory, /plannerPin/);
+const codes = Array.from(directory.matchAll(/<span class="route-code">([^<]+)<\/span>/g), (match) => match[1]);
+assert.deepEqual(codes.sort(), inventory.routes.map(({ code }) => code).sort());
+for (const path of ["/admin", "/api/admin/routes", "/api/auth/get-session", "/.env", "/routes/admin"]) await check(path, 404);
 await check("/api/routes/nearby", 405);
 await check("/api/directions/test-01-out", 404);
 const probe = { latitude: 10.329718246, longitude: 123.937645813 };
@@ -46,4 +52,5 @@ for (const coordinate of Object.values(probe)) {
   assert.ok(!logs.includes(String(coordinate)), "A location probe appeared in a service log");
 }
 console.log("TLS, public endpoints, admin isolation and log checks passed.");
+console.log(`Unverified directory listings: ${codes.length}`);
 console.log(`Nearby public options at the Mandaue test pin: ${options.length}`);

@@ -69,6 +69,15 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 }
 .city span { margin-left: -6px; }
 .city svg { color: var(--sea); }
+.route-nav { color: var(--sea); font-size: 14px; font-weight: 620; min-height: 42px; padding: 0 8px; }
+.route-nav:hover { text-decoration: underline; }
+@media (max-width: 500px) {
+  .masthead .city { display: none; }
+  .route-nav { padding: 0 3px; }
+}
+@media (max-width: 359px) {
+  .route-nav svg { display: none; }
+}
 .help, .theme { color: var(--ink); font-weight: 550; border-radius: 50px; }
 .theme { border: 1px solid var(--edge); }
 .guide { background: var(--paper); color: var(--ink); line-height: 1.55; }
