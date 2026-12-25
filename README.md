@@ -6,11 +6,12 @@ Read the [project goal](specs/GOAL.md) and [implementation plan](specs/v1-0/IMPL
 ## Local development
 
 1. Copy `.env.example` to `.env` on a fresh checkout. Set `DB_USER` and
-   `DB_NAME` to simple identifiers. Reserve `asasakay_app` for the app role.
-   Set `DB_PASSWORD` and `DB_APP_PASSWORD` to different URL-safe values.
-   Run `openssl rand -hex 24` twice to generate them. Keep `.env` private.
+   `DB_NAME` to simple identifiers. Reserve `asasakay_app` and `asasakay_admin`
+   for the runtime roles. Run `openssl rand -hex 24` separately for
+   `DB_PASSWORD`, `DB_APP_PASSWORD` and `DB_ADMIN_PASSWORD`. Generate a separate
+   `BETTER_AUTH_SECRET` with `openssl rand -hex 32`. Keep `.env` private.
 2. If upgrading an existing database, keep its original owner, name, and
-   password. Add `DB_APP_PASSWORD` and [back up before switching images](db/README.md#backup-and-restore).
+   password. Add missing keys from `.env.example` and [back up before switching images](db/README.md#backup-and-restore).
    Databases created by the old SQL runner need a [one-time baseline](db/README.md#existing-databases).
 3. Run the following from the repository root.
 
@@ -21,8 +22,9 @@ docker compose up
 
 Compose starts PostgreSQL 16 with PostGIS, installs dependencies,
 generates Prisma Client, and runs `prisma migrate deploy`. Once the migration service exits
-successfully, open [AsaSakay](http://localhost:3000). The app connects as `asasakay_app` through
-`DATABASE_URL` at `db:5432`. Only reviewed boarding data is readable.
+successfully, open [AsaSakay](http://localhost:3000). Public queries use
+`asasakay_app` to read reviewed boarding data. Admin requests use a separate
+`asasakay_admin` connection.
 
 Source edits reload automatically. After changing the lockfile, run
 `docker compose down` and `docker compose up` to reinstall dependencies.
@@ -30,6 +32,19 @@ The `pgdata` volume survives shutdown. Keep its credentials stable.
 
 See [database operations](db/README.md) for migrations, tests, the
 [JTransit inventory](db/inventory/jtransit.json), and reviewed imports.
+
+## Route administration
+
+[Create an administrator](db/README.md#administrator-accounts) before signing
+in at [the dashboard](http://localhost:3000/admin). Set `BETTER_AUTH_URL`
+to the exact browser origin, including the port. Use HTTPS outside local
+development. Public registration is disabled. Commuters need no account.
+
+Search the inventory by code, name or destination. Expand a route to inspect
+directions and boarding sides. New routes start as drafts. Saving edited
+details removes the route from public search and clears its verification.
+Deactivation hides the route while retaining its history. Use the existing
+[reviewed import process](db/README.md#route-review) to publish verified data.
 
 ## Commuter map
 
@@ -78,9 +93,13 @@ return 404. Both endpoints use `Cache-Control: no-store`.
 ## Running Next.js on the host
 
 With the Compose database running, use Node.js 22.18+ and `npm ci`.
-Set `DATABASE_URL` for the host process to
-`postgresql://asasakay_app:<DB_APP_PASSWORD>@127.0.0.1:5432/<DB_NAME>`
-with your own values. Run `npm run dev` while the containerized app is
-stopped. Keep all connection strings server-side.
+Set both URLs in the host environment using your actual credentials.
+Compose supplies its own URLs. Run `npm run dev` while the containerized
+app is stopped. Keep all connection strings server-side.
+
+```dotenv
+DATABASE_URL=postgresql://asasakay_app:<DB_APP_PASSWORD>@127.0.0.1:5432/<DB_NAME>
+ADMIN_DATABASE_URL=postgresql://asasakay_admin:<DB_ADMIN_PASSWORD>@127.0.0.1:5432/<DB_NAME>
+```
 
 Run `npm run lint` and `npm run build` before submitting application changes.

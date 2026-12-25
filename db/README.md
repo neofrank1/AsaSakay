@@ -8,8 +8,8 @@ Node.js 22.18 or later and `npm ci`. The tools read `.env` and default to
 
 ## Migrations and access
 
-Run `npm run db:migrate` with the database running. It prepares the app role,
-runs `prisma migrate deploy`, and verifies read access as the app. Check
+Run `npm run db:migrate` with the database running. It prepares both runtime roles,
+runs `prisma migrate deploy`, and verifies their read access. Check
 the deployed history with `npm run db:migrate:status`.
 
 `DB_USER` owns the local database. Reserve its credentials for administration,
@@ -19,7 +19,37 @@ view, which requires active, verified records at every join. The role is
 shared across databases in one cluster. Changing a password in `.env`
 does not rotate an existing role's password.
 
-### Creating a migration
+The second connection, `ADMIN_DATABASE_URL`, runs as `asasakay_admin`.
+It can read identities, manage sessions, inspect inventory and update route
+metadata. Only the owner provisions accounts and grants administrator access.
+
+## Administrator accounts
+
+Use Node.js 22.18+ and `npm ci` on the host. Start Compose and wait for
+migrations. In Bash, replace the example identity and choose a password
+of 12–128 characters. The command reads it from standard input.
+
+```bash
+read -rs -p 'New admin password: ' admin_password
+printf '\n'
+printf '%s' "$admin_password" | npm run admin:create -- ops@example.com "Route Manager"
+unset admin_password
+```
+
+The owner CLI creates a new Better Auth account and grants access in one
+transaction. It rejects existing email addresses. Never put the password
+in command arguments or commit it. To revoke a grant, run the following
+as the owner in the intended database, substituting the exact email.
+
+```sql
+BEGIN;
+UPDATE auth_users SET is_admin = false WHERE email = 'ops@example.com';
+DELETE FROM auth_sessions WHERE user_id IN
+  (SELECT id FROM auth_users WHERE email = 'ops@example.com');
+COMMIT;
+```
+
+## Creating a migration
 
 1. Edit [schema.prisma](../prisma/schema.prisma) on the host. Run
    `npm run db:migrate:dev -- --name add_route_field --create-only`
@@ -56,10 +86,9 @@ changes using Prisma's experimental external tables support.
 
 ## Prisma ORM
 
-Use `getPrisma()` for all application queries. The PostgreSQL adapter
-manages the connection pool, and the server reuses one Prisma Client
-across development reloads. CLI tools create separate Prisma clients
-for the database owner and the restricted app role.
+Use `getPrisma()` for public queries. Reserve `getPrisma("admin")` for
+Better Auth and authorized admin work. Each role has a separate connection
+pool. The server reuses both Prisma clients across development reloads.
 
 ```ts
 import { getPrisma } from "@/lib/server/db";
@@ -177,7 +206,8 @@ DB_NAME=asasakay_test npm test
 
 Both the test runner and the synthetic importer enforce the test database
 name. `npm test` runs the database suite first, then calls both Next.js
-handlers with the restricted app role against that same test database.
-It checks distance boundaries, filtering, publication, and GeoJSON paths.
+public handlers with the restricted app role against that same test database.
+It also provisions a temporary account and tests Better Auth sessions,
+revocation, role separation and route changes.
 Use `DB_NAME=asasakay_test npm run test:db` for migrations, imports,
 permissions, and rollback checks alone.

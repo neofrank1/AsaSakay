@@ -12,8 +12,8 @@ verified Mandaue routes. Keep the search public and the destination optional.
 
 | Already in place | Work remaining |
 | --- | --- |
-| Next.js 16 App Router, React 19, strict TypeScript, public route APIs | Add protected admin operations. |
-| HeroUI v3, Tailwind CSS 4, and MapLibre commuter interface | Build admin forms. |
+| Next.js 16 App Router, React 19, strict TypeScript, public route APIs and Better Auth | Extend protected operations to direction and stop editing. |
+| HeroUI v3, Tailwind CSS 4, MapLibre commuter interface, and admin inventory | Build map editing and verification forms. |
 | Docker Compose, PostgreSQL 16 with PostGIS, migrations, persistent `pgdata`, app `DATABASE_URL` | Verify the pilot inventory before publication. |
 | ESLint, production build, database and public API tests | Test admin permissions and run the Mandaue field checks. |
 
@@ -138,12 +138,18 @@ source and fallback coverage. Real-device checks remain in Phase 5.
 
 ## 4. Add protected route maintenance
 
-- [ ] Choose an authentication provider before building write endpoints.
-  Restrict `app/admin/` and every `app/api/admin/` operation to authorized
-  administrators. Check permissions server-side for every request.
-- [ ] Build HeroUI forms to create, edit, verify, publish, and deactivate
-  routes, directions, paths, points, and their associations. Preview each
-  direction on the map. Require re-verification after material edits.
+- [x] Use Better Auth with Prisma and owner-provisioned accounts. Check
+  server-side permissions for the admin inventory and each request to
+  `/api/admin/routes`. Keep commuter access anonymous.
+- [x] Build the HeroUI dashboard to search routes, inspect directions and
+  boarding sides, create drafts, edit route details and deactivate routes.
+  Clear verification when route details are edited.
+- [ ] Add direction, path, boarding point and stop sequence editors. Preview
+  each direction on the map and validate geometry before saving.
+- [ ] Add verification, publication and deactivation controls for directions,
+  points and their associations. Require re-verification after material
+  edits and keep the [reviewed import](../../db/README.md#route-review)
+  available until in-app publication is ready.
 
 **Check** that anonymous and non-admin writes fail, invalid geometry is
 rejected, and deactivation removes the affected result on the next search

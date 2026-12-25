@@ -22,7 +22,7 @@ test("migrations and route imports are repeatable", async (t) => {
   run("db/import.mjs", fixture);
 
   const owner = databaseClient();
-  const app = databaseClient(true);
+  const app = databaseClient("public");
   t.after(() => owner.$disconnect());
   t.after(() => app.$disconnect());
 

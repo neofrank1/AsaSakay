@@ -15,13 +15,16 @@
     "db:migrate:status": "prisma migrate status",
     "db:import": "node --env-file-if-exists=.env db/import.mjs",
     "test": "npm run test:db && node --env-file-if-exists=.env --conditions=react-server --test tests/*.test.mjs",
-    "test:db": "node --env-file-if-exists=.env --test db/tests/*.test.mjs"
+    "test:db": "node --env-file-if-exists=.env --test db/tests/*.test.mjs",
+    "admin:create": "node --env-file-if-exists=.env db/create-admin.mjs"
   },
   "dependencies": {
+    "@better-auth/prisma-adapter": "^1.7.2",
     "@heroui/react": "^3.2.9",
     "@heroui/styles": "^3.2.9",
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
+    "better-auth": "^1.7.2",
     "lucide-react": "^1.61.0",
     "maplibre-gl": "^5.24.2",
     "next": "16.5.3",

@@ -10,12 +10,12 @@ Keep global styles in `app/globals.css`. Serve static assets from `public/`. Lea
 
 ## Build, Test, and Development Commands
 
-Copy `.env.example` to `.env` for local Docker Compose development. Set `DB_USER`, `DB_NAME`, and distinct URL-safe passwords for `DB_PASSWORD` and `DB_APP_PASSWORD`. Validate with `docker compose config --quiet`.
+Copy `.env.example` to `.env`. Set the database owner and name, three distinct database passwords, and a separate `BETTER_AUTH_SECRET`. Match `BETTER_AUTH_URL` to the browser origin. Validate with `docker compose config --quiet`.
 
 - `docker compose up` starts PostgreSQL 16 with PostGIS, runs migrations, then starts Next.js.
 - `docker compose down` preserves `pgdata`.
 - `npm run db:migrate` deploys Prisma migrations. See [database instructions](db/README.md) for creating migrations, imports, and backups.
-- `npm run db:generate` refreshes Prisma Client. Use `getPrisma()` for all application queries.
+- `npm run db:generate` refreshes Prisma Client. Use `getPrisma()` for public queries. Reserve `getPrisma("admin")` for Better Auth and authorized admin operations. Check `adminAccess()` server-side on every protected request.
 - `npm ci` installs dependencies from `package-lock.json`.
 - `npm run dev` starts the development server at `http://localhost:3000`.
 - `npm run lint` checks the code with ESLint’s Next.js Core Web Vitals and TypeScript rules.

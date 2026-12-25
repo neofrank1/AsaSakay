@@ -1,0 +1,110 @@
+.admin-page {
+  min-height: calc(100dvh - var(--header));
+  background: var(--soft);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 4vw, 48px) 18px;
+}
+.admin-badge {
+  margin-left: 14px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--sea);
+  background: var(--tint);
+  border-radius: 8px;
+  padding: 4px 9px;
+}
+.admin-login, .admin-notice {
+  margin: auto;
+  background: var(--paper);
+  border-radius: 24px;
+  overflow: hidden;
+  width: min(100%, 410px);
+  box-shadow: var(--shadow);
+}
+.admin-login .illustration { display: block; height: auto; }
+.admin-login form, .admin-notice { padding: 28px; }
+.admin-page p, .admin-dialog p, .inventory li {
+  color: var(--sub);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+.admin-page .warning, .admin-dialog .warning { color: light-dark(#a54218, #ffc18d); }
+.admin-access {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--sub);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.admin-login .admin-access { justify-content: center; font-size: 13px; }
+.admin-access svg { color: var(--sea); flex-shrink: 0; }
+.admin-page label, .admin-dialog label { font-weight: 580; color: var(--ink); }
+.admin-page input, .admin-dialog input {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 11px;
+  border: 1px solid var(--edge);
+  box-shadow: none;
+  min-height: 44px;
+  font-size: 16px;
+  width: 100%;
+}
+.admin-page input:focus, .admin-dialog input:focus { outline: 2px solid var(--sea); }
+.admin-dialog { background: var(--paper); color: var(--ink); }
+.admin-button {
+  border-color: var(--edge);
+  color: var(--ink);
+  background: var(--paper);
+  font-weight: 560;
+  border-radius: 11px;
+}
+.admin-button:hover { background: var(--tint); }
+.admin-notice .admin-button { margin-top: 18px; }
+.inventory { margin-inline: auto; width: min(100%, 970px); }
+.inventory .primary { width: auto; min-height: 44px; }
+.stats > div, .directory {
+  border-radius: 18px;
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  overflow: hidden;
+}
+.stats > div {
+  padding: 20px;
+  color: var(--sub);
+  font-size: 14px;
+  font-weight: 500;
+}
+.stats strong { display: block; color: var(--ink); font-size: 29px; }
+.stats svg { color: var(--sea); float: right; margin-top: 6px; }
+.directory { margin-top: 24px; overflow-wrap: anywhere; }
+.directory-bar { padding: 18px 22px; }
+.directory-bar h2 { font-size: 18px; }
+.directory-bar [data-slot="textfield"] { position: relative; width: min(100%, 308px); }
+.directory-bar svg { position: absolute; left: 12px; top: 14px; color: var(--sub); z-index: 1; }
+.directory-bar input { padding-left: 38px; font-size: 14px; }
+.directory details { border-top: 1px solid var(--edge); }
+.directory summary { cursor: pointer; padding: 18px 22px; list-style: none; }
+.directory summary:hover, .directory details[open] summary { background: var(--soft); }
+.directory summary::-webkit-details-marker { display: none; }
+.directory summary strong { font-size: 15px; font-weight: 610; }
+.directory summary span:nth-last-child(2) { font-size: 13px; color: var(--sub); }
+.directory summary span.live { color: var(--sea); font-weight: 630; }
+.directory details[open] summary svg { transform: rotate(180deg); }
+.route-detail { padding: 14px 22px 22px; }
+@media (max-width: 600px) {
+  .admin-page h1 { font-size: 25px; }
+  .admin-badge { margin-left: 8px; font-size: 11px; padding: 3px 6px; }
+  .admin-login form { padding: 22px; }
+  .stats { gap: 7px; }
+  .stats > div { padding: 11px; font-size: 12px; }
+  .stats svg { float: none; margin: 0; width: 20px; }
+  .stats strong { font-size: 23px; margin: 5px 0; }
+  .directory-bar, .directory summary, .route-detail { padding: 15px; }
+  .directory-bar [data-slot="textfield"] { width: 100%; }
+  .directory-bar input { font-size: 16px; }
+  .directory summary { gap: 9px; }
+  .directory summary span:nth-last-child(2) { max-width: 72px; }
+}

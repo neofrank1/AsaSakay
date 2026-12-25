@@ -28,6 +28,7 @@ services:
       DB_NAME: ${DB_NAME:?Set DB_NAME in .env}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env}
+      DB_ADMIN_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD in .env}
     volumes:
       - ./package.json:/app/package.json:ro
       - ./package-lock.json:/app/package-lock.json:ro
@@ -48,6 +49,9 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     environment:
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
+      ADMIN_DATABASE_URL: "postgresql://asasakay_admin:${DB_ADMIN_PASSWORD}@db:5432/${DB_NAME}"
       DATABASE_URL: "postgresql://asasakay_app:${DB_APP_PASSWORD}@db:5432/${DB_NAME}"
     volumes:
       - .:/app

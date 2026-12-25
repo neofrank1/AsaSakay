@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { randomBytes, randomUUID } from "node:crypto";
+import { test } from "node:test";
+import { databaseClient } from "../db/connection.mjs";
+import "./setup.mjs";
+
+const { POST: authenticate } = await import("../app/api/auth/[...all]/route.ts");
+const routes = await import("../app/api/admin/routes/route.ts");
+const { getPrisma } = await import("../lib/server/db.ts");
+const base = process.env.BETTER_AUTH_URL;
+
+function request(path, cookie = "", body, origin = base) {
+  return new Request(base + path, {
+    method: body ? "POST" : "GET",
+    headers: { cookie, origin, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+function inventory(cookie, body, origin) {
+  const handler = body ? routes.POST : routes.GET;
+  return handler(request("/api/admin/routes", cookie, body, origin));
+}
+
+test("only provisioned administrators can maintain the inventory", async (t) => {
+  const owner = databaseClient();
+  const db = getPrisma("admin");
+  const email = `${randomUUID()}@example.test`;
+  const password = randomBytes(24).toString("hex");
+  const code = `TEST-${randomUUID().slice(0, 8)}`;
+  const shared = `${code}-other`;
+  const pointId = `${code}-stop`;
+  const draft = { action: "create", code, name: "Test route", source: "Synthetic test" };
+  t.after(async () => {
+    const codes = { in: [code, shared] };
+    await owner.routeBoardingPoint.deleteMany({ where: { pointId } });
+    await owner.routeDirection.deleteMany({ where: { routeCode: codes } });
+    await owner.boardingPoint.deleteMany({ where: { id: pointId } });
+    await owner.route.deleteMany({ where: { code: codes } });
+    await owner.user.deleteMany({ where: { email } });
+    await Promise.all([owner.$disconnect(), db.$disconnect(), getPrisma().$disconnect()]);
+  });
+
+  assert.equal((await inventory()).status, 401);
+  assert.equal((await inventory("", draft)).status, 401);
+  const signup = await authenticate(request("/api/auth/sign-up/email", "", { email, password, name: "Test" }));
+  assert.equal(signup.status, 404);
+  assert.equal(await owner.user.count({ where: { email } }), 0);
+  await assert.rejects(getPrisma().user.count());
+  await assert.rejects(db.user.updateMany({ where: { email }, data: { isAdmin: true } }));
+
+  const provision = () => execFileSync(process.execPath, ["db/create-admin.mjs", email, "Test Admin"], {
+    input: password, stdio: "pipe",
+  });
+  provision();
+  const login = await authenticate(request("/api/auth/sign-in/email", "", { email, password }));
+  assert.equal(login.status, 200);
+  const cookie = login.headers.getSetCookie().map((item) => item.split(";")[0]).join("; ");
+  assert.ok(cookie);
+  assert.equal((await inventory(cookie)).status, 200);
+  assert.equal((await inventory(cookie, draft, "https://other.example")).status, 403);
+  assert.equal((await inventory(cookie, { ...draft, source: " " })).status, 400);
+  assert.equal((await inventory(cookie, { ...draft, active: true, verifiedOn: "2025-01-01" })).status, 201);
+  assert.equal((await inventory(cookie, draft)).status, 409);
+  const read = () => owner.route.findUniqueOrThrow({ where: { code } });
+  assert.equal((await read()).active, false);
+  assert.equal((await read()).verifiedOn, null);
+
+  const verified = { active: true, verifiedOn: new Date("2025-01-01") };
+  await owner.route.update({ where: { code }, data: verified });
+  await owner.route.create({ data: { code: shared, name: "Other", source: draft.source, ...verified } });
+  await owner.$executeRaw`
+    INSERT INTO boarding_points (id, name, boarding_side, location, active, source, verified_on)
+    VALUES (${pointId}, 'Shared', 'North', 'POINT(1 1)'::geography, true, 'Test', CURRENT_DATE)
+  `;
+  for (const routeCode of [code, shared]) {
+    await owner.$executeRaw`
+      INSERT INTO route_directions (id, route_code, label, destination, path, active, source, verified_on)
+      VALUES (${routeCode}, ${routeCode}, 'Out', 'Test', ST_GeomFromText('LINESTRING(1 1, 1 2)', 4326),
+              true, 'Test', CURRENT_DATE)
+    `;
+    await owner.routeBoardingPoint.create({
+      data: { pointId, directionId: routeCode, sequence: 1, source: draft.source, ...verified },
+    });
+  }
+  const publicOptions = () => getPrisma().publishedBoarding.findMany({
+    where: { pointId }, select: { code: true },
+  });
+  assert.equal((await publicOptions()).length, 2);
+  assert.equal((await inventory(cookie, { action: "deactivate", code })).status, 200);
+  assert.equal((await read()).active, false);
+  assert.deepEqual(await publicOptions(), [{ code: shared }]);
+  await owner.route.update({ where: { code }, data: verified });
+  assert.equal((await inventory(cookie, { ...draft, action: "edit", name: "Revised" })).status, 200);
+  assert.equal((await read()).name, "Revised");
+  assert.equal((await read()).active, false);
+  assert.equal((await read()).verifiedOn, null);
+
+  await owner.user.update({ where: { email }, data: { isAdmin: false } });
+  assert.throws(provision);
+  assert.equal((await inventory(cookie)).status, 403);
+  assert.equal((await inventory(cookie, draft)).status, 403);
+  assert.equal((await authenticate(request("/api/auth/sign-out", cookie, {}))).status, 200);
+  assert.equal((await inventory(cookie)).status, 401);
+});

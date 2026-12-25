@@ -1,22 +1,9 @@
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
+import "./setup.mjs";
 import { test } from "node:test";
 import { databaseClient } from "../db/connection.mjs";
 import fixture from "../db/tests/synthetic.json" with { type: "json" };
 
-const { DB_HOST = "127.0.0.1", DB_PORT = "5432", DB_NAME, DB_APP_PASSWORD } = process.env;
-assert.equal(DB_NAME, "asasakay_test", "Use the dedicated asasakay_test database only");
-assert.ok(DB_APP_PASSWORD);
-process.env.DATABASE_URL =
-  `postgresql://asasakay_app:${encodeURIComponent(DB_APP_PASSWORD)}@${DB_HOST}:${DB_PORT}/${DB_NAME}`;
-
-// Resolve the project's TypeScript alias when running handlers outside Next.js.
-registerHooks({
-  resolve(name, context, next) {
-    const url = name.startsWith("@/") ? new URL(`../${name.slice(2)}.ts`, import.meta.url).href : name;
-    return next(url, context);
-  },
-});
 const { POST } = await import("../app/api/routes/nearby/route.ts");
 const { GET } = await import("../app/api/directions/[id]/route.ts");
 const { getPrisma } = await import("../lib/server/db.ts");
