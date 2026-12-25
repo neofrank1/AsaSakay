@@ -172,6 +172,26 @@ The snapshot records the upstream SHA-256 and source links. Geometry from
 [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and
 the DOTC Cebu archive, is distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
+## OpenStreetMap coverage check
+
+See [Phase 6B](../specs/v1-0/OSM-COVERAGE.md) for the 24-code audit,
+admin preview file and separate incomplete streets. To refresh, run from
+the repository root with Node.js 22.18 or newer.
+
+```sh
+curl --fail --show-error --silent --compressed --max-time 120 \
+  --data-urlencode 'data@db/inventory/cebu-routes.overpassql' \
+  https://overpass-api.de/api/interpreter -o /tmp/asasakay-cebu-osm.json
+node db/inventory/inspect-osm.mjs /tmp/asasakay-cebu-osm.json
+```
+
+The query targets the Phase 6B code list. Reconcile its filter if the
+inventory changes. The offline script replaces the two OSM GeoJSON files
+in `db/inventory/` without writing to PostGIS. Review changes in paths, roles
+and counts before updating the report and tests. Preserve attribution to
+[OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
 ## Route review
 
 [The JTransit inventory](inventory/jtransit.json) is a research snapshot

@@ -193,3 +193,11 @@ and the features deferred in [GOAL.md](../GOAL.md) outside this release.
 
 The remaining 24 codes include 21D. Source lines can include full circuits
 or historical service. Local verification still applies before publication.
+
+## 6B. Investigate the remaining 24 codes in OpenStreetMap
+
+- [x] [Check coverage](OSM-COVERAGE.md) by route code, variant and direction.
+- [x] Prepare unverified admin previews for 18 connected paths across nine
+  codes. Preserve incomplete geometry separately for six more codes.
+- [ ] Resolve missing and conflicting service details with operators and
+  verify boarding locations before importing or publishing recommendations.
