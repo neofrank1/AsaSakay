@@ -38,6 +38,47 @@ intact.
 See [database operations](db/README.md) for migrations, tests, the
 [JTransit inventory](db/inventory/jtransit.json), and reviewed imports.
 
+## Phone preview
+
+Use a trusted private network. Start the normal Compose stack first, then
+run these commands on the host with Node.js 22.18+, OpenSSL and curl.
+Replace the example address with this computer’s private LAN IPv4 address.
+
+```sh
+npm run db:pilot
+npm run build
+npm run preview -- 192.168.1.20
+npm run preview:check
+```
+
+- `db:pilot` adds an inactive 21D draft only if missing. It does not
+  overwrite existing work or turn intersection names into stops. See the
+  [field worksheet and acceptance log](specs/v1-0/PILOT.md).
+- The optional [preview stack](preview/compose.yml) serves the production
+  build on HTTPS port 3443. With no IP argument it uses loopback. The
+  commuter process receives only the public database connection. The
+  proxy allows the commuter page, static assets and public route endpoints.
+  Keep both the admin app and PostgreSQL bound to loopback.
+- The startup script prints the preview URL and certificate fingerprint.
+  Transfer **only** `~/.local/state/asasakay/preview/phone.crt` directly
+  to the test phone. Check the fingerprint before trusting the temporary
+  certificate. Keep `server.key` private. No trust settings are changed
+  automatically. The signing key is discarded after certificate creation.
+  See [Apple’s certificate instructions](https://support.apple.com/en-us/102390)
+  or your device administrator’s instructions for a test phone.
+- Open the printed URL from the same network. Confirm there is no TLS
+  warning and allow [location access](https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/getCurrentPosition)
+  when prompted. The preview shares the local published inventory. Empty
+  results are expected before verification. Never use the test database.
+- `preview:check` tests TLS, access restrictions, public queries and
+  whether a simulated location appears in recent preview or database
+  logs. Proxy access logging is off. External map requests can still
+  reveal which area is in view.
+- Run `npm run preview:stop` before rebuilding or ending a session.
+  Remove the temporary trust certificate from the phone when finished.
+  Restart the preview and transfer the new certificate if the address
+  changes or the seven-day certificate expires.
+
 ## Route administration
 
 [Create an administrator](db/README.md#administrator-accounts) before signing

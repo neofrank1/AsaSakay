@@ -42,6 +42,30 @@ test("migrations and route imports are repeatable", async (t) => {
   ]);
   assert.notEqual(rows[0].path, rows[1].path);
 
+  await t.test("the pilot draft stays private and never replaces existing work", async () => {
+    const where = { code: "21D" };
+    const existing = await owner.route.findUnique({ where });
+    const prepare = () => run("db/inventory/prepare-pilot.mjs");
+    if (existing) {
+      prepare();
+      assert.deepEqual(await owner.route.findUnique({ where }), existing);
+      return;
+    }
+    try {
+      prepare();
+      const draft = await owner.route.findUniqueOrThrow({ where, include: { directions: true } });
+      assert.equal(draft.active, false);
+      assert.equal(draft.verifiedOn, null);
+      assert.deepEqual(draft.directions, []);
+      const edited = await owner.route.update({ where, data: { name: "Reviewed locally" } });
+      prepare();
+      assert.deepEqual(await owner.route.findUnique({ where }), edited);
+      assert.equal(await app.publishedBoarding.count({ where }), 0);
+    } finally {
+      await owner.route.deleteMany({ where });
+    }
+  });
+
   await t.test("Prisma reads published boardings with the restricted role", async () => {
     const results = await app.publishedBoarding.findMany({
       where: { code: "TEST-01" },

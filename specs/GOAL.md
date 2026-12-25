@@ -28,8 +28,9 @@ once local route and boarding data are reliable.
 
 The commuter interface, nearby search, direction paths, and import tools
 are in place. Administrators can edit routes and boarding points, verify local
-evidence, publish records and deactivate service. The Mandaue pilot still
-needs field verification and real-device checks.
+evidence, publish records and deactivate service. The [21D pilot](v1-0/PILOT.md)
+has an unpublished draft and a private HTTPS preview. Field verification
+and real-device checks remain open.
 
 | Area | In the repository | Planned for the MVP |
 | --- | --- | --- |

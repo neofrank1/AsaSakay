@@ -161,16 +161,23 @@ Browser checks use synthetic records in a separate test database.
 
 ## 5. Validate the Mandaue pilot
 
-- [ ] Run `npm run lint`, `npm run build`, and the new database and API tests.
+- [x] Run `npm run lint`, `npm run build`, and the new database and API tests.
   Document the setup, migrations, test data, and verification workflow.
-- [ ] Set up an HTTPS preview for phone testing. Compose currently binds
-  the app to `127.0.0.1:3000`. Keep PostgreSQL private and use only
-  verified pilot data in the preview.
+- [x] Set up a [commuter-only HTTPS preview](../../README.md#phone-preview)
+  on a private LAN. Keep admin access and PostgreSQL on loopback. Show
+  only active, verified data from the published view.
+- [x] Check simulated coordinates against application and database logs.
+  Disable proxy access logs. Repeat after any hosting or logging change.
 - [ ] At verified locations in Mandaue, compare GPS and manual searches on
   a phone with the actual route code, travel direction, boarding side,
   and path. Test a location beyond the current coverage as well.
-- [ ] Resolve discrepancies before publishing affected routes. Confirm
-  precise commuter coordinates are absent from application and access logs.
+- [ ] Resolve discrepancies before publishing affected routes. Repeat the
+  location privacy check on the final deployment.
+
+The [21D field checklist](PILOT.md) tracks the remaining work. The draft
+contains no assumed boarding locations. Automated tests used simulated
+GPS and manual pins on mobile and desktop browser layouts. The private
+preview returned empty results while the draft was unverified.
 
 Release when a commuter can identify the correct jeepney and boarding
 point and confirm the direction on the map. Keep expansion to other cities
