@@ -155,10 +155,15 @@ project whose data you want to keep.
 [The JTransit inventory](inventory/jtransit.json) is a research snapshot
 of the [public jeepney directory](https://www.jtransit.app/routes).
 Refresh it with `node db/inventory/collect.mjs`. The collector reads
-public route pages sequentially and validates stop counts. An empty
+public route pages sequentially and validates stop counts. To process
+saved HTML, run `node db/inventory/collect.mjs <folder>` with `routes.html`
+and `pages/<code>.html` inside that folder. An empty
 directions list means the page exposed no ordered stop list. The [dashboard import](../README.md#import-jtransit-drafts)
 uses this saved snapshot to create missing inactive route records.
-Unverified stop names remain in the snapshot, outside public results.
+Unverified stop names and the optional `plannerPin` from each route's
+trip-planner link remain in the snapshot, outside public results. Never
+reuse a pin across routes based on matching names. See the
+[GeoJSON preview](../README.md#preview-a-route-file) for user-supplied paths.
 Refresh the listing file and rebuild the app to use a new snapshot in production.
 
 Route data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
@@ -166,8 +171,8 @@ via JTransit. The inventory is available under the
 [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
 Keep attribution with redistributed data.
 
-The December 19, 2026 snapshot contains 64 jeepney codes. Of these, 62
-have separate outbound and inbound lists totaling 5,393 stop entries.
+The December 25, 2026 snapshot contains 64 jeepney codes. Of these, 62
+have a planner pin and outbound and inbound lists totaling 5,393 stop entries.
 [22I](https://www.jtransit.app/routes/22I) and [23](https://www.jtransit.app/routes/23)
 had no ordered lists in the public HTML. Repeated stops are counted once
 per occurrence, so this total does not measure unique boarding locations.

@@ -22,7 +22,7 @@ function text(value: unknown, limit: number): value is string {
   return typeof value === "string" && !!value.trim() && value.length <= limit && !value.includes("\0");
 }
 
-function coordinate(value: unknown): value is Coordinate {
+export function coordinate(value: unknown): value is Coordinate {
   return Array.isArray(value) && value.length === 2 && value.every(Number.isFinite) &&
     Math.abs(value[0]) <= 180 && Math.abs(value[1]) <= 90;
 }

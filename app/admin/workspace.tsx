@@ -5,6 +5,8 @@ import { ArrowRight, BusFront, ChevronDown, CirclePause, FilePenLine, LogOut, Ma
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { JTransitImport, JTransitReference } from "./jtransit";
+import type { MapReference } from "./jtransit";
+import type { DirectionDraft } from "@/lib/direction";
 import type { catalog } from "@/lib/server/jtransit";
 import { Review } from "./review";
 import { DirectionEditor } from "./direction-editor";
@@ -155,7 +157,8 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
   const [receipt, setReceipt] = useState("");
   const [search, setSearch] = useState("");
   const [change, setChange] = useState<Change | null>(null);
-  const [editor, setEditor] = useState<{ route: InventoryRoute; id?: string } | null>(null);
+  const [editor, setEditor] = useState<{ route: InventoryRoute; id?: string; reference?: MapReference } | null>(null);
+  const [previews, setPreviews] = useState<DirectionDraft[]>([]);
   const [reviewId, setReviewId] = useState<string | null>(null);
   if (reviewId) return <Review id={reviewId} onClose={() => setReviewId(null)} />;
   if (editor) return <DirectionEditor {...editor} onClose={() => setEditor(null)} />;
@@ -177,7 +180,10 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
       <div className="flex items-center justify-between gap-3 flex-wrap my-6">
         <div><h1>Route inventory</h1><p>Mandaue City, Cebu</p></div>
         <div className="flex items-center flex-wrap gap-2">
-          <JTransitImport snapshot={snapshot} existing={existing} onComplete={(message) => {
+          <JTransitImport snapshot={snapshot} existing={existing} onFile={(drafts) => {
+            setSearch("");
+            setPreviews(drafts);
+          }} onComplete={(message) => {
             setSearch("");
             setReceipt(message);
           }} />
@@ -190,6 +196,21 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
         <div><MapPin /><strong>{options}</strong>Public boarding options</div>
       </div>
       {receipt && <p className="import-receipt" role="status">{receipt}</p>}
+      {!!previews.length && <div className="import-receipt flex flex-wrap gap-2 items-center">
+        <span role="status">GeoJSON · {previews.length} {previews.length === 1 ? "direction" : "directions"} in this tab.
+          Save each draft before reloading.</span>
+        <Button className="admin-button" size="sm" onPress={() => setPreviews([])}>Clear preview</Button>
+        <div className="flex gap-2 flex-wrap w-full">
+          {previews.map((draft) => {
+            const route = routes.find(({ code }) => code === draft.code);
+            const saved = route?.directions.some(({ label }) => label === draft.label);
+            return <Button key={`${draft.code}/${draft.label}`} className="admin-button" size="sm"
+              isDisabled={!route || saved} onPress={() => route && setEditor({ route, reference: { draft } })}>
+              {draft.code} · {draft.label}{saved ? " · Already saved" : ""}
+            </Button>;
+          })}
+        </div>
+      </div>}
       <section className="directory">
         <div className="directory-bar flex items-center justify-between gap-3 flex-wrap">
           <h2>Routes ({visible.length})</h2>
@@ -247,7 +268,8 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
                 <Button className="admin-button" variant="outline" onPress={() => setEditor({ route })}>
                   <Plus size={16} /> Add direction
                 </Button>
-                {snapshot.codes.includes(route.code) && <JTransitReference code={route.code} />}
+                {snapshot.codes.includes(route.code) && <JTransitReference code={route.code}
+                  onMap={(reference) => setEditor({ route, reference })} />}
                 {route.active && <Button className="admin-button" variant="outline"
                   onPress={() => setChange({ action: "deactivate", route })}>
                   <CirclePause size={16} /> Deactivate

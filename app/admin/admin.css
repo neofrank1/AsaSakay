@@ -161,6 +161,14 @@ button.edit-pin { cursor: grab; touch-action: none; z-index: 1; }
 .edit-pin.path:not(:empty) { padding: 2px 8px; margin-top: -30px; }
 .edit-pin.path.path-start { margin-top: 34px; }
 .edit-pin.stops { width: 30px; height: 30px; background: var(--accent); border-color: white; }
+.edit-pin.planner {
+  pointer-events: none;
+  border-color: #854d0e;
+  background: #fef3c7;
+  padding: 3px 8px;
+  border-radius: 12px 12px 12px 0;
+}
+.editor-caption select { background: var(--paper); border-color: var(--edge); }
 .edit-pin.selected { z-index: 2; outline: 3px solid #163940; outline-offset: 2px; }
 @media (max-width: 830px) {
   .editor-layout { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }

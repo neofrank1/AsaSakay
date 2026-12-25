@@ -100,15 +100,36 @@ drafts to add. The import uses the entire snapshot, even if the dashboard
 search is filtered. Existing codes keep their names, sources, verification
 and publication settings. Repeating an import skips those records.
 
-The December 19 snapshot contains 64 codes. Working names use the first
+The snapshot contains 64 codes. Working names use the first
 and last outbound entries when available. Codes 22I and 23 have no stop
 lists, so they use code-based names. Expand a route and choose **JTransit
-reference** to see the original order, including repeated entries.
+reference** to see the original order, including repeated entries. Choose
+**Map outbound** or **Map inbound** to open a new direction. The amber pin
+marks the route's trip-planner location where available. It does not identify
+a boarding side. In **Add stops**, select a reference name before placing
+each confirmed boarding point.
 
 Keep these leads private until reviewed. Importing creates no paths or
 boarding points. Confirm route names, both directions and boarding sides
 locally before using **Review**. See [source attribution and the separate
 reviewed import](db/README.md#route-review).
+
+### Preview a route file
+
+After importing the route codes, open **Import JTransit** and choose a
+GeoJSON file (up to 32 MB). Use a `FeatureCollection` with WGS84 coordinates
+in `[longitude, latitude]` order. A file can contain multiple routes.
+
+- Set `properties.code` and `properties.label` on every feature, for example
+  `21D` and `Outbound`. Use a distinct label for each trip.
+- Include one `LineString` per trip with `destination` and `source` properties.
+  Add `Point` features in travel order with `name` and `side` properties.
+- Select a direction in the preview, correct missing details and **Save draft**.
+  You can preview partial data. Saving requires a path and at least one
+  named boarding point with a side. Reloading clears unsaved previews.
+  Existing directions are protected. Use **Edit map** to change one.
+
+File imports never apply verification or publication flags.
 
 ### Edit a direction
 

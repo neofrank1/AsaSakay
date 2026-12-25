@@ -22,6 +22,21 @@ function stopName(value) {
   return name;
 }
 
+// JTransit's "Plan a trip" link identifies a place, not a boarding point.
+function plannerPin(html, code) {
+  const links = new Set(Array.from(html.matchAll(/href="(\/\?to=[^"]+)"/g), (m) => m[1]));
+  if (!links.size) return null;
+  const params = new URL([...links][0].replaceAll("&amp;", "&"), base).searchParams;
+  const name = params.get("toName")?.trim();
+  const pair = params.get("to")?.split(",") ?? [];
+  const [lat, lng] = pair.map(Number);
+  if (links.size !== 1 || !name || pair.length !== 2 || !pair.every((s) => s.trim()) ||
+      !(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) {
+    throw new Error(`Review trip planner link for ${code}`);
+  }
+  return { name, lng, lat };
+}
+
 const directory = await page();
 const listings = directory.matchAll(/<li><a href="\/routes\/([\w-]+)"([^]*?)<\/li>/g);
 const codes = new Set();
@@ -45,7 +60,7 @@ for (const code of codes) {
     throw new Error(`Review direction markup for ${code}`);
   }
   if (!directions.length) console.warn(`${code}: no stop list in public HTML`);
-  routes.push({ code, source: `${base}/${code}`, directions });
+  routes.push({ code, source: `${base}/${code}`, plannerPin: plannerPin(html, code), directions });
 }
 
 const inventory = {

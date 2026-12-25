@@ -7,6 +7,7 @@ const listings = new Map(inventory.routes.map((route) => [route.code, route]));
 export const catalog = {
   retrievedOn: inventory.retrievedOn,
   codes: [...listings.keys()].sort(),
+  plannerPins: inventory.routes.filter((route) => route.plannerPin).length,
   withoutStops: inventory.routes.filter((route) => !route.directions.length).map((route) => route.code),
 };
 

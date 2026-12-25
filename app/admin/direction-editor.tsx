@@ -1,16 +1,18 @@
 import { Button, Input, Label, TextField } from "@heroui/react";
 import { ArrowDown, ArrowLeft, ArrowUp, Eye, MapPin, Route, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { InventoryRoute } from "@/lib/server/admin-routes";
 import { validateDirection } from "@/lib/direction";
 import type { Coordinate, DirectionDraft, EditorStop } from "@/lib/direction";
 import { DirectionMap } from "./direction-map";
 import type { Mode } from "./direction-map";
+import type { MapReference } from "./jtransit";
 
-type Props = { route: InventoryRoute; id?: string; onClose: () => void };
+type Props = { route: InventoryRoute; id?: string; reference?: MapReference; onClose: () => void };
 
-export function DirectionEditor({ route, id, onClose }: Props) {
-  const [initial, setInitial] = useState<DirectionDraft | null>(id ? null : {
+export function DirectionEditor({ route, id, reference, onClose }: Props) {
+  const [initial, setInitial] = useState<DirectionDraft | null>(id ? null : reference?.draft ?? {
     code: route.code, source: route.source, id: null, revision: null,
     label: "", destination: "", vertices: [], stops: [],
   });
@@ -36,7 +38,7 @@ export function DirectionEditor({ route, id, onClose }: Props) {
     <p role="status">{error || "Loading direction…"}</p>
     <Button className="admin-button" onPress={onClose}>Back to inventory</Button>
   </section>;
-  return <Editor initial={initial} onClose={onClose} />;
+  return <Editor initial={initial} reference={reference} onClose={onClose} />;
 }
 
 const tools = [
@@ -45,9 +47,14 @@ const tools = [
   ["preview", Eye, "Preview"],
 ] as const;
 
-function Editor({ initial, onClose }: { initial: DirectionDraft; onClose: () => void }) {
+function Editor({ initial, reference, onClose }: {
+  initial: DirectionDraft; reference?: MapReference; onClose: () => void;
+}) {
+  const router = useRouter();
   const [draft, setDraft] = useState(initial);
-  const [mode, setMode] = useState<Mode>(initial.id ? "preview" : "path");
+  const [mode, setMode] = useState<Mode>(initial.id || reference ? "preview" : "path");
+  const [nextName, setNextName] = useState("");
+  const { pin, names } = reference ?? {};
   const [selected, setSelected] = useState(-1);
   const [offline, setOffline] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -71,7 +78,8 @@ function Editor({ initial, onClose }: { initial: DirectionDraft; onClose: () => 
       update({ vertices: next });
       setSelected(index);
     } else if (mode === "stops") {
-      update({ stops: [...stops, { id: null, point, name: "", side: "" }] });
+      update({ stops: [...stops, { id: null, point, name: nextName, side: "" }] });
+      setNextName("");
       setSelected(stops.length);
     }
   }
@@ -100,7 +108,11 @@ function Editor({ initial, onClose }: { initial: DirectionDraft; onClose: () => 
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "saveDirection", draft }),
       });
-      if (response.ok) return window.location.replace("/admin");
+      if (response.ok) {
+        router.refresh();
+        onClose();
+        return;
+      }
       setError((await response.json()).error);
     } catch {
       setError("Unable to save. Check your connection and try again.");
@@ -119,7 +131,7 @@ function Editor({ initial, onClose }: { initial: DirectionDraft; onClose: () => 
           <span className="route-code">{draft.code}</span>
           <h1>{draft.id ? "Edit direction" : "New direction"}</h1>
         </div>
-        <Button className="primary" onPress={save} isDisabled={busy || draft === initial}>
+        <Button className="primary" onPress={save} isDisabled={busy || (draft === initial && !reference)}>
           <Save /> {busy ? "Saving…" : "Save draft"}
         </Button>
       </div>
@@ -134,17 +146,28 @@ function Editor({ initial, onClose }: { initial: DirectionDraft; onClose: () => 
               </Button>
             ))}
           </div>
-          <DirectionMap key={String(offline)} offline={offline} fallback={() => setOffline(true)}
+          <DirectionMap key={String(offline)} offline={offline} fallback={() => setOffline(true)} pin={pin}
             draft={draft} mode={mode} selected={selected} add={add} move={move} select={setSelected} />
           <div className="editor-caption">
             <div className="flex justify-between items-center gap-2 flex-wrap">
-              <strong>{vertices.length} path points · {stops.length} stops</strong>
+              <strong>{vertices.length} path points · {stops.length} {stops.length === 1 ? "stop" : "stops"}</strong>
               {mode === "path" && selected >= 0 &&
                 <Button size="sm" className="admin-button" variant="outline" onPress={() => {
                   update({ vertices: vertices.filter((_, i) => i !== selected) });
                   setSelected(-1);
                 }}><Trash2 size={15} /> Remove point {selected + 1}</Button>}
             </div>
+            {pin && <p>Planner pin · {pin.name} ({pin.lat}, {pin.lng}). Boarding location unknown.</p>}
+            {!!names?.length && mode === "preview" && <p>{names.length} listed stops · {names[0]} → {names.at(-1)}</p>}
+            {reference && !vertices.length && <p className="warning">No route path supplied. Draw only a confirmed path.</p>}
+            {!!names?.length && mode === "stops" && <label className="block my-2">
+              Name for next pin
+              <select className="block w-full rounded-lg border p-2 mt-1" value={nextName}
+                onChange={(event) => setNextName(event.target.value)}>
+                <option value="">Enter manually</option>
+                {names.map((name, index) => <option key={index} value={name}>{index + 1}. {name}</option>)}
+              </select>
+            </label>}
             <p>{mode === "path" ? "Tap to draw in travel order. Drag a point to move it or select one to insert after it." :
               mode === "stops" ? "Tap to add a boarding point. Drag a numbered pin to adjust its location." :
                 `${draft.label || "Direction"} → ${draft.destination || "Destination"}`}</p>
@@ -154,6 +177,8 @@ function Editor({ initial, onClose }: { initial: DirectionDraft; onClose: () => 
         <div className="editor-details grid gap-4">
           <section className="editor-panel grid gap-3">
             <h2>Direction details</h2>
+            {reference && <p className="warning">Unverified {names ? "JTransit listing" : "GeoJSON preview"}.
+              Confirm the destination, travel order and boarding sides before review.</p>}
             {([["label", "Direction label", 100], ["destination", "Destination", 160], ["source", "Source", 500]] as const)
               .map(([key, label, limit]) => (
                 <TextField key={key} value={draft[key]} isRequired maxLength={limit}
@@ -179,6 +204,7 @@ function Editor({ initial, onClose }: { initial: DirectionDraft; onClose: () => 
                     <Button className="admin-button" isIconOnly aria-label={`Remove stop ${index + 1}`}
                       onPress={() => reorder(index, 0)}><Trash2 /></Button>
                   </div>
+                  <p>Lat {stop.point[1].toFixed(7)} · Lng {stop.point[0].toFixed(7)}</p>
                   <TextField value={stop.name} isRequired maxLength={160} onChange={(name) => changeStop(index, { name })}>
                     <Label>Stop name</Label><Input />
                   </TextField>

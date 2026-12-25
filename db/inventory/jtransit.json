@@ -1,6 +1,6 @@
 {
   "kind": "unverified",
-  "retrievedOn": "2026-12-19",
+  "retrievedOn": "2026-12-25",
   "source": "https://www.jtransit.app/routes",
   "attribution": "Route data © OpenStreetMap contributors via JTransit",
   "license": "https://opendatacommons.org/licenses/odbl/1-0/",
@@ -8,6 +8,11 @@
     {
       "code": "01K",
       "source": "https://www.jtransit.app/routes/01K",
+      "plannerPin": {
+        "name": "Logarta St & Parkmall Rd",
+        "lng": 123.9327443,
+        "lat": 10.3249732
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -104,6 +109,11 @@
     {
       "code": "02B",
       "source": "https://www.jtransit.app/routes/02B",
+      "plannerPin": {
+        "name": "3rd Ave & General Maxilom Ave",
+        "lng": 123.9122135,
+        "lat": 10.3043121
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -174,6 +184,11 @@
     {
       "code": "03A",
       "source": "https://www.jtransit.app/routes/03A",
+      "plannerPin": {
+        "name": "F. Cabahug St & Sta. Rita",
+        "lng": 123.9210391,
+        "lat": 10.3272267
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -283,6 +298,11 @@
     {
       "code": "03B",
       "source": "https://www.jtransit.app/routes/03B",
+      "plannerPin": {
+        "name": "Gochan St & Sindulan",
+        "lng": 123.9159322,
+        "lat": 10.3194264
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -376,6 +396,11 @@
     {
       "code": "03L",
       "source": "https://www.jtransit.app/routes/03L",
+      "plannerPin": {
+        "name": "L. Tudtud & M. J. Cuenco Ave",
+        "lng": 123.9128852,
+        "lat": 10.3133782
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -457,6 +482,11 @@
     {
       "code": "03Q",
       "source": "https://www.jtransit.app/routes/03Q",
+      "plannerPin": {
+        "name": "Apitong St & Arch. Reyes Ave",
+        "lng": 123.9037228,
+        "lat": 10.3188987
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -498,6 +528,11 @@
     {
       "code": "04B",
       "source": "https://www.jtransit.app/routes/04B",
+      "plannerPin": {
+        "name": "Camp Lapu-Lapu Rd & Toralba St",
+        "lng": 123.9016199,
+        "lat": 10.3338552
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -589,6 +624,11 @@
     {
       "code": "04C",
       "source": "https://www.jtransit.app/routes/04C",
+      "plannerPin": {
+        "name": "Camp Lapu-Lapu Rd & Toralba St",
+        "lng": 123.9016843,
+        "lat": 10.3338024
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -696,6 +736,11 @@
     {
       "code": "04D",
       "source": "https://www.jtransit.app/routes/04D",
+      "plannerPin": {
+        "name": "Jardin & Veterance Dr",
+        "lng": 123.8815999,
+        "lat": 10.3630906
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -827,6 +872,11 @@
     {
       "code": "04H",
       "source": "https://www.jtransit.app/routes/04H",
+      "plannerPin": {
+        "name": "Jardin & Veterance Dr",
+        "lng": 123.8830161,
+        "lat": 10.3621619
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -947,6 +997,11 @@
     {
       "code": "04I",
       "source": "https://www.jtransit.app/routes/04I",
+      "plannerPin": {
+        "name": "Jardin & Veterance Dr",
+        "lng": 123.8817072,
+        "lat": 10.3630484
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -1080,6 +1135,11 @@
     {
       "code": "04L",
       "source": "https://www.jtransit.app/routes/04L",
+      "plannerPin": {
+        "name": "Gorordo Ave & Salinas Drive Ext",
+        "lng": 123.8977484,
+        "lat": 10.3301292
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -1149,6 +1209,11 @@
     {
       "code": "04M",
       "source": "https://www.jtransit.app/routes/04M",
+      "plannerPin": {
+        "name": "Gorordo Ave & Salinas Drive Ext",
+        "lng": 123.8978336,
+        "lat": 10.3304042
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -1193,6 +1258,11 @@
     {
       "code": "06B",
       "source": "https://www.jtransit.app/routes/06B",
+      "plannerPin": {
+        "name": "Brgy. Kalunasan & J. Labra St",
+        "lng": 123.8800979,
+        "lat": 10.3311531
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -1294,6 +1364,11 @@
     {
       "code": "06C",
       "source": "https://www.jtransit.app/routes/06C",
+      "plannerPin": {
+        "name": "M. Velez St & V. Rama Ave",
+        "lng": 123.8854837,
+        "lat": 10.3154048
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -1369,6 +1444,11 @@
     {
       "code": "06F",
       "source": "https://www.jtransit.app/routes/06F",
+      "plannerPin": {
+        "name": "Brgy. Kalunasan & J. Labra St",
+        "lng": 123.8801086,
+        "lat": 10.3311426
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -1470,6 +1550,11 @@
     {
       "code": "06G",
       "source": "https://www.jtransit.app/routes/06G",
+      "plannerPin": {
+        "name": "Brgy. Kalunasan & J. Labra St",
+        "lng": 123.8800979,
+        "lat": 10.3311531
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -1550,6 +1635,11 @@
     {
       "code": "06H",
       "source": "https://www.jtransit.app/routes/06H",
+      "plannerPin": {
+        "name": "Brgy. Kalunasan & J. Labra St",
+        "lng": 123.8801086,
+        "lat": 10.3311426
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -1639,6 +1729,11 @@
     {
       "code": "07B",
       "source": "https://www.jtransit.app/routes/07B",
+      "plannerPin": {
+        "name": "Pablo U. Abella & Salvador St",
+        "lng": 123.876483,
+        "lat": 10.305221
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -1739,6 +1834,11 @@
     {
       "code": "08G",
       "source": "https://www.jtransit.app/routes/08G",
+      "plannerPin": {
+        "name": "Alumnos St & Col. Cabreros",
+        "lng": 123.8728023,
+        "lat": 10.2836103
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -1824,6 +1924,11 @@
     {
       "code": "09C",
       "source": "https://www.jtransit.app/routes/09C",
+      "plannerPin": {
+        "name": "Honey Ville G Route & Honey Ville Route I",
+        "lng": 123.8603032,
+        "lat": 10.2926149
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -1926,6 +2031,11 @@
     {
       "code": "09F",
       "source": "https://www.jtransit.app/routes/09F",
+      "plannerPin": {
+        "name": "Honey Ville G Route & Honey Ville Route I",
+        "lng": 123.8598311,
+        "lat": 10.2921398
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -2030,6 +2140,11 @@
     {
       "code": "09G",
       "source": "https://www.jtransit.app/routes/09G",
+      "plannerPin": {
+        "name": "Honey Ville G Route & Honey Ville Route I",
+        "lng": 123.8598311,
+        "lat": 10.292087
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -2136,6 +2251,11 @@
     {
       "code": "10F",
       "source": "https://www.jtransit.app/routes/10F",
+      "plannerPin": {
+        "name": "Bulacad Brg & National Hwy",
+        "lng": 123.8479221,
+        "lat": 10.2722091
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -2241,6 +2361,11 @@
     {
       "code": "10G",
       "source": "https://www.jtransit.app/routes/10G",
+      "plannerPin": {
+        "name": "A. Gabuya & Cebu South Rd",
+        "lng": 123.8547564,
+        "lat": 10.2790921
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -2349,6 +2474,11 @@
     {
       "code": "10H",
       "source": "https://www.jtransit.app/routes/10H",
+      "plannerPin": {
+        "name": "Bulacad Brg & National Hwy",
+        "lng": 123.8479221,
+        "lat": 10.2722091
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -2489,6 +2619,11 @@
     {
       "code": "10M",
       "source": "https://www.jtransit.app/routes/10M",
+      "plannerPin": {
+        "name": "Bulacad Brg & National Hwy",
+        "lng": 123.8474393,
+        "lat": 10.2718713
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -2639,6 +2774,11 @@
     {
       "code": "11A",
       "source": "https://www.jtransit.app/routes/11A",
+      "plannerPin": {
+        "name": "F. Jaca St & Riles St",
+        "lng": 123.8564059,
+        "lat": 10.2705972
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -2722,6 +2862,11 @@
     {
       "code": "12C",
       "source": "https://www.jtransit.app/routes/12C",
+      "plannerPin": {
+        "name": "F. Llamas St & Sabellano",
+        "lng": 123.8700986,
+        "lat": 10.2942722
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -2822,6 +2967,11 @@
     {
       "code": "12D",
       "source": "https://www.jtransit.app/routes/12D",
+      "plannerPin": {
+        "name": "F. Llamas St & Sabellano",
+        "lng": 123.8701201,
+        "lat": 10.2943038
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -2908,6 +3058,11 @@
     {
       "code": "12G",
       "source": "https://www.jtransit.app/routes/12G",
+      "plannerPin": {
+        "name": "4th Ave & J. Luna Ave",
+        "lng": 123.9181852,
+        "lat": 10.3104754
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -3036,6 +3191,11 @@
     {
       "code": "12I",
       "source": "https://www.jtransit.app/routes/12I",
+      "plannerPin": {
+        "name": "F. Llamas St & Sabellano",
+        "lng": 123.8701201,
+        "lat": 10.2943038
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -3159,6 +3319,11 @@
     {
       "code": "12L",
       "source": "https://www.jtransit.app/routes/12L",
+      "plannerPin": {
+        "name": "F. Llamas St & Sabellano",
+        "lng": 123.8701201,
+        "lat": 10.294325
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -3269,6 +3434,11 @@
     {
       "code": "13B",
       "source": "https://www.jtransit.app/routes/13B",
+      "plannerPin": {
+        "name": "H. Abellana St & M. Cuenco Ave",
+        "lng": 123.9244294,
+        "lat": 10.3711484
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -3410,6 +3580,11 @@
     {
       "code": "13C",
       "source": "https://www.jtransit.app/routes/13C",
+      "plannerPin": {
+        "name": "H. Abellana St & M. Cuenco Ave",
+        "lng": 123.9244294,
+        "lat": 10.3711484
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -3526,6 +3701,11 @@
     {
       "code": "13H",
       "source": "https://www.jtransit.app/routes/13H",
+      "plannerPin": {
+        "name": "Joseuille & Talamban Rd",
+        "lng": 123.9218996,
+        "lat": 10.3919429
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -3640,6 +3820,11 @@
     {
       "code": "14D",
       "source": "https://www.jtransit.app/routes/14D",
+      "plannerPin": {
+        "name": "Apitong St & Arch. Reyes Ave",
+        "lng": 123.9034331,
+        "lat": 10.3188776
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -3744,6 +3929,11 @@
     {
       "code": "15",
       "source": "https://www.jtransit.app/routes/15",
+      "plannerPin": {
+        "name": "3rd & 4th",
+        "lng": 123.8867712,
+        "lat": 10.3293852
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -3837,6 +4027,11 @@
     {
       "code": "17B",
       "source": "https://www.jtransit.app/routes/17B",
+      "plannerPin": {
+        "name": "5th St & Camp Lapu-Lapu Rd",
+        "lng": 123.9063299,
+        "lat": 10.3404519
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -3971,6 +4166,11 @@
     {
       "code": "17C",
       "source": "https://www.jtransit.app/routes/17C",
+      "plannerPin": {
+        "name": "5th St & Camp Lapu-Lapu Rd",
+        "lng": 123.9063299,
+        "lat": 10.3404519
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -4105,6 +4305,11 @@
     {
       "code": "17D",
       "source": "https://www.jtransit.app/routes/17D",
+      "plannerPin": {
+        "name": "5th St & Camp Lapu-Lapu Rd",
+        "lng": 123.9063674,
+        "lat": 10.3405469
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -4245,6 +4450,11 @@
     {
       "code": "20A",
       "source": "https://www.jtransit.app/routes/20A",
+      "plannerPin": {
+        "name": "National Hwy & Rizal St",
+        "lng": 123.9474374,
+        "lat": 10.3413912
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -4360,6 +4570,11 @@
     {
       "code": "20B",
       "source": "https://www.jtransit.app/routes/20B",
+      "plannerPin": {
+        "name": "R. T. Colina & Rizal St",
+        "lng": 123.9460909,
+        "lat": 10.3387895
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -4460,6 +4675,11 @@
     {
       "code": "21A",
       "source": "https://www.jtransit.app/routes/21A",
+      "plannerPin": {
+        "name": "National Hwy & Rizal St",
+        "lng": 123.9471457,
+        "lat": 10.3410484
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -4575,6 +4795,11 @@
     {
       "code": "21D",
       "source": "https://www.jtransit.app/routes/21D",
+      "plannerPin": {
+        "name": "National Hwy & Rizal St",
+        "lng": 123.9479685,
+        "lat": 10.3412012
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -4707,6 +4932,11 @@
     {
       "code": "22A",
       "source": "https://www.jtransit.app/routes/22A",
+      "plannerPin": {
+        "name": "C. Ouano & Ouano",
+        "lng": 123.9503828,
+        "lat": 10.3242814
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -4810,6 +5040,11 @@
     {
       "code": "22D",
       "source": "https://www.jtransit.app/routes/22D",
+      "plannerPin": {
+        "name": "C. Ouano & Ouano",
+        "lng": 123.9503529,
+        "lat": 10.3242945
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -4931,6 +5166,11 @@
     {
       "code": "22G",
       "source": "https://www.jtransit.app/routes/22G",
+      "plannerPin": {
+        "name": "C. Ouano & Ouano",
+        "lng": 123.9503828,
+        "lat": 10.3242814
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -5055,16 +5295,23 @@
     {
       "code": "22I",
       "source": "https://www.jtransit.app/routes/22I",
+      "plannerPin": null,
       "directions": []
     },
     {
       "code": "23",
       "source": "https://www.jtransit.app/routes/23",
+      "plannerPin": null,
       "directions": []
     },
     {
       "code": "23D",
       "source": "https://www.jtransit.app/routes/23D",
+      "plannerPin": {
+        "name": "G. Y. de la Serna & Lopez-Jaena",
+        "lng": 123.9559507,
+        "lat": 10.3123596
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -5132,6 +5379,11 @@
     {
       "code": "24",
       "source": "https://www.jtransit.app/routes/24",
+      "plannerPin": {
+        "name": "C. Congson & Cebu North Rd",
+        "lng": 123.9551161,
+        "lat": 10.3740368
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -5237,6 +5489,11 @@
     {
       "code": "24G",
       "source": "https://www.jtransit.app/routes/24G",
+      "plannerPin": {
+        "name": "Jose & M. Cuenco Ave",
+        "lng": 123.9192796,
+        "lat": 10.3701511
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -5369,6 +5626,11 @@
     {
       "code": "25",
       "source": "https://www.jtransit.app/routes/25",
+      "plannerPin": {
+        "name": "Cebu North Rd & National Hwy",
+        "lng": 124.0002179,
+        "lat": 10.399763
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -5480,6 +5742,11 @@
     {
       "code": "44",
       "source": "https://www.jtransit.app/routes/44",
+      "plannerPin": {
+        "name": "Mejia St & Naga-Toledo Rd",
+        "lng": 123.7528211,
+        "lat": 10.2018671
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -5568,6 +5835,11 @@
     {
       "code": "46",
       "source": "https://www.jtransit.app/routes/46",
+      "plannerPin": {
+        "name": "J Rizal St & National Hwy",
+        "lng": 123.6458123,
+        "lat": 10.1085143
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -5618,6 +5890,11 @@
     {
       "code": "62B",
       "source": "https://www.jtransit.app/routes/62B",
+      "plannerPin": {
+        "name": "Joseuille & Talamban Rd",
+        "lng": 123.9219387,
+        "lat": 10.391994
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -5764,6 +6041,11 @@
     {
       "code": "62C",
       "source": "https://www.jtransit.app/routes/62C",
+      "plannerPin": {
+        "name": "Joseuille & Talamban Rd",
+        "lng": 123.9221588,
+        "lat": 10.3922618
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -5921,6 +6203,11 @@
     {
       "code": "MI-01A",
       "source": "https://www.jtransit.app/routes/MI-01A",
+      "plannerPin": {
+        "name": "Lopez-Jaena & Mangubat St",
+        "lng": 123.9505917,
+        "lat": 10.3121485
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -5980,6 +6267,11 @@
     {
       "code": "MI-02B",
       "source": "https://www.jtransit.app/routes/MI-02B",
+      "plannerPin": {
+        "name": "Mactan Circumferential Rd & Pajac-Maribago Rd",
+        "lng": 123.993153,
+        "lat": 10.2824438
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -6084,6 +6376,11 @@
     {
       "code": "MI-04A",
       "source": "https://www.jtransit.app/routes/MI-04A",
+      "plannerPin": {
+        "name": "B. B. Cabahug & Jayme St",
+        "lng": 123.9392889,
+        "lat": 10.3331638
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -6148,6 +6445,11 @@
     {
       "code": "01C",
       "source": "https://www.jtransit.app/routes/01C",
+      "plannerPin": {
+        "name": "S. Osmeña Blvd & V. Sotto",
+        "lng": 123.9083576,
+        "lat": 10.2984735
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -6224,6 +6526,11 @@
     {
       "code": "MI-03A",
       "source": "https://www.jtransit.app/routes/MI-03A",
+      "plannerPin": {
+        "name": "Bernardo Nunez St & Martin Francisco St",
+        "lng": 123.9494314,
+        "lat": 10.2503612
+      },
       "directions": [
         {
           "label": "Outbound",
@@ -6301,6 +6608,11 @@
     {
       "code": "MI-03B",
       "source": "https://www.jtransit.app/routes/MI-03B",
+      "plannerPin": {
+        "name": "Bernardo Nunez St & Martin Francisco St",
+        "lng": 123.9494598,
+        "lat": 10.2502078
+      },
       "directions": [
         {
           "label": "Outbound",

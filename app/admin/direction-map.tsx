@@ -5,11 +5,13 @@ import { useEffect, useEffectEvent } from "react";
 import { useBaseMap } from "@/app/components/use-base-map";
 import type { LoadedMap } from "@/app/components/use-base-map";
 import type { Coordinate, DirectionDraft } from "@/lib/direction";
+import type { MapReference } from "./jtransit";
 
 export type Mode = "path" | "stops" | "preview";
 
 type Props = {
   draft: DirectionDraft;
+  pin?: MapReference["pin"];
   mode: Mode;
   selected: number;
   offline: boolean;
@@ -19,9 +21,10 @@ type Props = {
   move: (index: number, point: Coordinate) => void;
 };
 
-function fit({ map, lib }: LoadedMap, { vertices, stops }: DirectionDraft) {
+function fit({ map, lib }: LoadedMap, { vertices, stops }: DirectionDraft, pin?: MapReference["pin"]) {
   map.resize();
   const bounds = new lib.LngLatBounds();
+  if (pin) bounds.extend([pin.lng, pin.lat]);
   vertices.forEach((point) => bounds.extend(point));
   stops.forEach(({ point }) => bounds.extend(point));
   // Leave space for endpoint labels, the zoom controls and map attribution.
@@ -30,12 +33,22 @@ function fit({ map, lib }: LoadedMap, { vertices, stops }: DirectionDraft) {
   });
 }
 
-export function DirectionMap({ draft, mode, selected, offline, fallback, add, select, move }: Props) {
+export function DirectionMap({ draft, pin, mode, selected, offline, fallback, add, select, move }: Props) {
   const { container, view, error } = useBaseMap(offline, fallback, add);
   const { vertices, stops } = draft;
-  const fitDraft = useEffectEvent((loaded: LoadedMap) => fit(loaded, draft));
+  const fitDraft = useEffectEvent((loaded: LoadedMap) => fit(loaded, draft, pin));
   const selectMarker = useEffectEvent(select);
   const moveMarker = useEffectEvent(move);
+
+  useEffect(() => {
+    if (!view || !pin) return;
+    const element = document.createElement("span");
+    element.className = "edit-pin planner";
+    element.textContent = "Planner";
+    element.setAttribute("aria-label", `Planner pin · ${pin.name}`);
+    const marker = new view.lib.Marker({ element, anchor: "bottom-left" }).setLngLat([pin.lng, pin.lat]).addTo(view.map);
+    return () => { marker.remove(); };
+  }, [view, pin]);
 
   useEffect(() => {
     if (!view) return;
@@ -108,7 +121,7 @@ export function DirectionMap({ draft, mode, selected, offline, fallback, add, se
       <div ref={container} className="map-canvas" />
       {view ? (
         <div className="editor-zoom grid gap-1">
-          <Button isIconOnly className="admin-button" aria-label="Fit direction" onPress={() => fit(view, draft)}><Maximize /></Button>
+          <Button isIconOnly className="admin-button" aria-label="Fit direction" onPress={() => fit(view, draft, pin)}><Maximize /></Button>
           <Button isIconOnly className="admin-button" aria-label="Zoom in" onPress={() => view.map.zoomIn()}><Plus /></Button>
           <Button isIconOnly className="admin-button" aria-label="Zoom out" onPress={() => view.map.zoomOut()}><Minus /></Button>
         </div>

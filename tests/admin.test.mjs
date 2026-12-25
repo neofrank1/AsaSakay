@@ -81,8 +81,12 @@ test("only provisioned administrators can maintain the inventory", async (t) => 
     assert.equal((await listing("unknown")).status, 404);
     const reference = await listing("21D");
     assert.equal(reference.headers.get("cache-control"), "private, no-store");
-    assert.deepEqual((await reference.json()).directions.map((d) => d.stops.length), [59, 57]);
-    assert.deepEqual((await (await listing("22I")).json()).directions, []);
+    const listingData = await reference.json();
+    assert.deepEqual(listingData.plannerPin, { name: "National Hwy & Rizal St", lat: 10.3412012, lng: 123.9479685 });
+    assert.deepEqual(listingData.directions.map((d) => d.stops.length), [59, 57]);
+    const noStops = await (await listing("22I")).json();
+    assert.deepEqual(noStops.directions, []);
+    assert.equal(noStops.plannerPin, null);
 
     const codes = snapshot.routes.map((item) => item.code);
     assert.equal(new Set(codes).size, 64);
