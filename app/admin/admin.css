@@ -173,3 +173,31 @@ button.edit-pin { cursor: grab; touch-action: none; z-index: 1; }
   .editor-tools button { flex-direction: column; height: 54px; }
   .direction-editor .primary { width: 100%; }
 }
+
+.review .editor-layout { grid-template-columns: minmax(350px, 2fr) minmax(0, 3fr); }
+.review .editor-map { height: clamp(300px, 53dvh, 620px); }
+.review .editor-panel .primary { width: 100%; }
+.review-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--edge);
+  margin-top: 14px;
+  font-size: 14px;
+}
+.review-row p { font-size: 13px; margin-top: 2px; }
+.review-stop { margin: 20px -20px -20px; border-top: 1px solid var(--edge); padding: 20px; }
+.review-stop h3 { font-weight: 650; }
+.review-stop span, .review .review-message {
+  display: inline-block;
+  background: var(--soft);
+  color: var(--sub);
+  padding: 4px 9px;
+  margin-top: 8px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.review-stop .public, .review .review-message { color: var(--sea); background: var(--tint); }

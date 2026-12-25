@@ -3,7 +3,7 @@ import { getPrisma } from "@/lib/server/db";
 
 export async function listRoutes() {
   const db = getPrisma("admin");
-  const publishedCounts = db.publishedBoarding.groupBy({ by: ["code"], _count: { pointId: true } });
+  const publishedCounts = db.publishedBoarding.groupBy({ by: ["directionId"], _count: { pointId: true } });
   const [routes, published] = await db.$transaction([
     db.route.findMany({
       orderBy: { code: "asc" },
@@ -11,7 +11,7 @@ export async function listRoutes() {
         directions: {
           orderBy: { label: "asc" },
           select: {
-            id: true, label: true, destination: true, active: true,
+            id: true, label: true, destination: true,
             boardings: {
               orderBy: { sequence: "asc" },
               select: { point: { select: { name: true, boardingSide: true } } },
@@ -23,11 +23,14 @@ export async function listRoutes() {
     publishedCounts,
   ], { isolationLevel: "RepeatableRead" });
 
-  const counts = new Map(published.map((row) => [row.code, row._count.pointId]));
+  const counts = new Map(published.map((row) => [row.directionId, row._count.pointId]));
   return routes.map((route) => ({
     ...route,
     verifiedOn: route.verifiedOn?.toISOString().slice(0, 10) ?? null,
-    published: counts.get(route.code) ?? 0,
+    directions: route.directions.map((direction) => ({
+      ...direction, publicStops: counts.get(direction.id) ?? 0,
+    })),
+    published: route.directions.reduce((sum, direction) => sum + (counts.get(direction.id) ?? 0), 0),
   }));
 }
 

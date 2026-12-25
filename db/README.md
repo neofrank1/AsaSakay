@@ -21,7 +21,8 @@ does not rotate an existing role's password.
 
 The second connection, `ADMIN_DATABASE_URL`, runs as `asasakay_admin`.
 It can read identities, manage sessions, inspect inventory, edit route
-metadata and save direction drafts with ordered boarding points. Only the owner provisions accounts and grants administrator access.
+metadata, save direction drafts and review publication status across all
+four inventory tables. Only the owner provisions accounts and grants administrator access.
 
 ## Administrator accounts
 
@@ -176,7 +177,12 @@ side with a local source. An intersection name alone cannot establish where
 a passenger can board. Do not manufacture paths by connecting stop names
 or reversing a line.
 
-To publish a verified route, use the [fixture](tests/synthetic.json) as a
+Use the [admin review workflow](../README.md#review-and-publish) to verify
+and publish records in place. The admin API checks the database date,
+rejects stale reviews and applies each confirmation in one transaction.
+Public search and direction paths read the same `published_boardings` view.
+
+For an owner-managed import, use the [fixture](tests/synthetic.json) as a
 format reference only. Prepare a **complete** JSON file for one route.
 
 - Use `kind: "reviewed"`, a stable `code`, a display `name`, a nonempty

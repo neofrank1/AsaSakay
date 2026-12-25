@@ -2,6 +2,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { adminAccess, authOrigin } from "@/lib/server/auth";
 import { changeRoute, listRoutes, parseChange } from "@/lib/server/admin-routes";
 import { DraftConflict, readDirection, saveDirection } from "@/lib/server/directions";
+import { applyReview, parseReview, readReview } from "@/lib/server/review";
 import { validateDirection } from "@/lib/direction";
 import type { DirectionDraft } from "@/lib/direction";
 
@@ -16,10 +17,11 @@ async function handle(request: Request) {
       return json({ error: access.status === 401 ? "Sign in required." : "Admin access required." }, access.status);
     }
     if (request.method !== "POST") {
-      const id = new URL(request.url).searchParams.get("directionId");
+      const params = new URL(request.url).searchParams;
+      const id = params.get("directionId");
       if (id === null) return json(await listRoutes());
       if (!id || id.length > 200 || id.includes("\0")) return json({ error: "Invalid direction ID." }, 400);
-      const direction = await readDirection(id);
+      const direction = params.get("review") === "1" ? await readReview(id) : await readDirection(id);
       return direction ? json(direction) : json({ error: "Direction not found." }, 404);
     }
     if (request.headers.get("origin") !== authOrigin()) return json({ error: "Invalid origin." }, 403);
@@ -27,6 +29,11 @@ async function handle(request: Request) {
       return json({ error: "JSON required." }, 415);
     }
     const body = await request.json().catch(() => null);
+    if (body?.action === "review") {
+      const change = parseReview(body);
+      if (!change) return json({ error: "Check the review, source and verification date." }, 400);
+      return json(await applyReview(change));
+    }
     if (body?.action === "saveDirection") {
       const error = validateDirection(body.draft);
       if (error) return json({ error }, 400);

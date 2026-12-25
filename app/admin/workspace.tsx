@@ -4,6 +4,7 @@ import { Button, Input, Label, Modal, TextField } from "@heroui/react";
 import { ArrowRight, BusFront, ChevronDown, CirclePause, FilePenLine, LogOut, MapPin, Pencil, Plus, Search, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { Review } from "./review";
 import { DirectionEditor } from "./direction-editor";
 import type { InventoryRoute } from "@/lib/server/admin-routes";
 
@@ -150,6 +151,8 @@ export function Dashboard({ name, routes }: { name: string; routes: InventoryRou
   const [search, setSearch] = useState("");
   const [change, setChange] = useState<Change | null>(null);
   const [editor, setEditor] = useState<{ route: InventoryRoute; id?: string } | null>(null);
+  const [reviewId, setReviewId] = useState<string | null>(null);
+  if (reviewId) return <Review id={reviewId} onClose={() => setReviewId(null)} />;
   if (editor) return <DirectionEditor {...editor} onClose={() => setEditor(null)} />;
 
   const visible = routes.filter((route) =>
@@ -205,7 +208,13 @@ export function Dashboard({ name, routes }: { name: string; routes: InventoryRou
                 <div key={direction.id} className="my-4">
                   <div className="flex flex-wrap items-center gap-3">
                     <h2>{direction.label} → {direction.destination}</h2>
-                    {!direction.active && <span className="admin-access">Unpublished</span>}
+                    <span className="admin-access">
+                      {direction.publicStops ? `${direction.publicStops} public` : "Unpublished"}
+                    </span>
+                    <Button className="admin-button" variant="outline" size="sm"
+                      onPress={() => setReviewId(direction.id)}>
+                      <ShieldCheck size={16} /> Review
+                    </Button>
                     <Button className="admin-button" variant="outline" size="sm"
                       onPress={() => setEditor({ route, id: direction.id })}>
                       <MapPin size={16} /> Edit map

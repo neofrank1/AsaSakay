@@ -48,7 +48,7 @@ development. Public registration is disabled. Commuters need no account.
 Search the inventory by code, name or destination. Expand a route to inspect
 directions and boarding sides. New routes start as drafts. Saving edited
 details removes the route from public search and clears its verification.
-Deactivation hides the route while retaining its history. Use the existing
+Deactivation hides the route while retaining its history. Use **Review** on a saved direction or the
 [reviewed import process](db/README.md#route-review) to publish verified data.
 
 ### Edit a direction
@@ -65,6 +65,26 @@ Deactivation hides the route while retaining its history. Use the existing
 
 Map editing requires WebGL. The local overview has limited detail, so
 confirm street positions with a reliable source before publication.
+
+### Review and publish
+
+1. Choose **Review** next to a direction. Check its path, destination, stop
+   order and boarding sides against a local source. Review the return trip
+   independently.
+2. Choose **Verify drafts** if the same evidence covers every draft on this
+   trip. Otherwise verify records individually. Enter the source and date
+   of the check. Verification alone leaves the records inactive.
+3. Use **Publish all stops** to activate the route, this direction, its
+   boarding points and assignments. This also reactivates previously paused
+   records. Use individual controls to keep selected stops hidden.
+4. Check the public stop count and search near each boarding point.
+   Each result requires all four records to be active and verified.
+
+Deactivate an **assignment** to hide a stop on one direction. Deactivating a
+**point** affects all directions using it. Route status applies to all its
+directions. Deactivation preserves verification. Saving edited details
+clears verification for the changed records. If another admin edits the
+inventory during review, reopen it and check the new data before continuing.
 
 ## Commuter map
 

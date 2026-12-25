@@ -6,8 +6,8 @@ import { getPrisma } from "@/lib/server/db";
 
 export class DraftConflict extends Error {}
 
-export async function readDirection(id: string) {
-  const [row] = await getPrisma("admin").$queryRaw<DirectionDraft[]>`
+export async function readDirection(id: string, db: Prisma.TransactionClient = getPrisma("admin")) {
+  const [row] = await db.$queryRaw<DirectionDraft[]>`
     SELECT d.id, d.route_code AS code, d.xmin::text AS revision, d.label, d.destination, d.source,
            ST_AsGeoJSON(d.path, 15)::json->'coordinates' AS vertices,
            COALESCE((

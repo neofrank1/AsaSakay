@@ -12,10 +12,10 @@ verified Mandaue routes. Keep the search public and the destination optional.
 
 | Already in place | Work remaining |
 | --- | --- |
-| Next.js 16 App Router, React 19, strict TypeScript, public route APIs and Better Auth | Extend protected operations to direction and stop editing. |
-| HeroUI v3, Tailwind CSS 4, MapLibre commuter interface, and admin inventory | Build map editing and verification forms. |
+| Next.js 16 App Router, React 19, strict TypeScript, public route APIs and Better Auth admin controls | Check the pilot routes with commuters. |
+| HeroUI v3, Tailwind CSS 4, MapLibre commuter interface, admin map editor and review forms | Check usability on phones. |
 | Docker Compose, PostgreSQL 16 with PostGIS, migrations, persistent `pgdata`, app `DATABASE_URL` | Verify the pilot inventory before publication. |
-| ESLint, production build, database and public API tests | Test admin permissions and run the Mandaue field checks. |
+| ESLint, production build, database and public and admin API tests | Run the Mandaue field checks. |
 
 The paths, API contracts, and tools below are proposed implementation
 choices. Check off each stage only when its acceptance checks pass.
@@ -146,14 +146,18 @@ source and fallback coverage. Real-device checks remain in Phase 5.
   Clear verification when route details are edited.
 - [x] Add direction, path, boarding point and stop sequence editors. Preview
   each direction on the map and validate geometry before saving.
-- [ ] Add verification, publication and deactivation controls for directions,
+- [x] Add verification, publication and deactivation controls for directions,
   points and their associations. Require re-verification after material
-  edits and keep the [reviewed import](../../db/README.md#route-review)
-  available until in-app publication is ready.
+  edits. Support [in-app review](../../README.md#review-and-publish) and
+  retain the [reviewed import](../../db/README.md#route-review).
 
 **Check** that anonymous and non-admin writes fail, invalid geometry is
 rejected, and deactivation removes the affected result on the next search
 without hiding unrelated routes that share a stop.
+
+The admin integration tests cover access, invalid geometry, stale reviews,
+independent verification and publication, and shared stop visibility.
+Browser checks use synthetic records in a separate test database.
 
 ## 5. Validate the Mandaue pilot
 

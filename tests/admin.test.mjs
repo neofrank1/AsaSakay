@@ -7,6 +7,7 @@ import "./setup.mjs";
 
 const { POST: authenticate } = await import("../app/api/auth/[...all]/route.ts");
 const routes = await import("../app/api/admin/routes/route.ts");
+const { POST: nearby } = await import("../app/api/routes/nearby/route.ts");
 const { getPrisma } = await import("../lib/server/db.ts");
 const base = process.env.BETTER_AUTH_URL;
 
@@ -84,6 +85,50 @@ test("only provisioned administrators can maintain the inventory", async (t) => 
       data: { pointId, directionId: routeCode, sequence: 1, source: draft.source, ...verified },
     });
   }
+  const review = async (id, auth = cookie) => routes.GET(request(
+    `/api/admin/routes?directionId=${encodeURIComponent(id)}&review=1`, auth,
+  ));
+  const change = (state, operation, target, fields = {}) => ({
+    action: "review", id: state.draft.id, version: state.version, operation, target, ...fields,
+  });
+  async function apply(state, operation, target, fields) {
+    const response = await inventory(cookie, change(state, operation, target, fields));
+    const result = await response.json();
+    assert.equal(response.status, 200, result.error);
+    return result;
+  }
+  async function visible() {
+    const response = await nearby(request("/api/routes/nearby", "", { latitude: 1, longitude: 1 }));
+    assert.equal(response.status, 200);
+    return (await response.json()).filter((row) => row.routeCode.startsWith(code))
+      .map((row) => row.routeCode).sort();
+  }
+
+  await t.test("direction, association and physical stop controls respect shared stops", async () => {
+    assert.equal((await review(code, "")).status, 401);
+    let state = await (await review(code)).json();
+    const { link, point } = state.stops[0];
+    assert.equal(point.uses, 2);
+    const pause = change(state, "deactivate", link.key);
+    assert.equal((await inventory("", pause)).status, 401);
+    assert.equal((await inventory(cookie, pause, "https://other.example")).status, 403);
+    assert.equal((await inventory(cookie, { ...pause, target: "point:missing" })).status, 409);
+    state = await apply(state, "deactivate", link.key);
+    assert.deepEqual(await visible(), [shared]);
+    assert.equal(state.stops[0].point.active, true);
+    assert.equal((await inventory(cookie, pause)).status, 409);
+    state = await apply(state, "publish", link.key);
+    assert.deepEqual(await visible(), [code, shared]);
+    state = await apply(state, "deactivate", "direction");
+    assert.deepEqual(await visible(), [shared]);
+    state = await apply(state, "publish", "direction");
+    state = await apply(state, "deactivate", point.key);
+    assert.deepEqual(await visible(), []);
+    assert.equal(state.stops[0].link.active, true);
+    await apply(state, "publish", point.key);
+    assert.deepEqual(await visible(), [code, shared]);
+  });
+
   const publicOptions = () => getPrisma().publishedBoarding.findMany({
     where: { pointId }, select: { code: true },
   });
@@ -146,8 +191,49 @@ test("only provisioned administrators can maintain the inventory", async (t) => 
     assert.equal(row.verifiedOn, null);
   }
 
+  const proof = { source: code, verifiedOn: "2025-01-02" };
+  const draftReview = await (await review(code)).json();
+  await t.test("verification records evidence separately and edits invalidate publication", async () => {
+    await inventory(cookie, { ...draft, action: "edit", name: "Changed" });
+    assert.equal((await inventory(cookie, change(draftReview, "verify", "all", proof))).status, 409);
+    let state = await (await review(code)).json();
+    assert.equal((await inventory(cookie, change(state, "publish", "all"))).status, 409);
+    for (const invalid of [{ source: " " }, { verifiedOn: "2025-02-30" }, { verifiedOn: "bad" }]) {
+      const response = await inventory(cookie, change(state, "verify", "all", { ...proof, ...invalid }));
+      assert.equal(response.status, 400);
+    }
+    assert.equal((await inventory(cookie, change(state, "verify", "all", {
+      ...proof, verifiedOn: "2999-01-01",
+    }))).status, 409);
+    state = await apply(state, "verify", "route", proof);
+    assert.equal(state.route.verifiedOn, proof.verifiedOn);
+    assert.equal(state.direction.verifiedOn, null);
+    assert.equal((await inventory(cookie, change(state, "publish", "direction"))).status, 409);
+    state = await apply(state, "verify", "all", proof);
+    for (const item of [state.route, state.direction, state.stops[0].point, state.stops[0].link]) {
+      assert.equal(item.verifiedOn, proof.verifiedOn);
+      assert.equal(item.source, proof.source);
+      assert.equal(item.active, false);
+    }
+    assert.deepEqual(await visible(), [shared]);
+    state = await apply(state, "publish", "all");
+    assert.deepEqual(await visible(), [code, shared]);
+    assert.equal((await (await review(id)).json()).direction.active, false);
+    const revised = { ...state.draft.stops[0], name: "Renamed" };
+    assert.equal((await save({ ...state.draft, stops: [revised] })).status, 200);
+    assert.deepEqual(await visible(), [shared]);
+    state = await (await review(code)).json();
+    for (const item of [state.direction, state.stops[0].point, state.stops[0].link]) {
+      assert.equal(item.verifiedOn, null);
+      assert.equal(item.active, false);
+    }
+    assert.equal((await inventory(cookie, change(state, "publish", "all"))).status, 409);
+  });
+
   await owner.user.update({ where: { email }, data: { isAdmin: false } });
   assert.throws(provision);
+  assert.equal((await review(code)).status, 403);
+  assert.equal((await inventory(cookie, change(draftReview, "publish", "all"))).status, 403);
   assert.equal((await load(id)).status, 403);
   assert.equal((await save(saved)).status, 403);
   assert.equal((await inventory(cookie)).status, 403);

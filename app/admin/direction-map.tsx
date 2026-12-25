@@ -20,6 +20,7 @@ type Props = {
 };
 
 function fit({ map, lib }: LoadedMap, { vertices, stops }: DirectionDraft) {
+  map.resize();
   const bounds = new lib.LngLatBounds();
   vertices.forEach((point) => bounds.extend(point));
   stops.forEach(({ point }) => bounds.extend(point));

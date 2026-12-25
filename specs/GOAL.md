@@ -27,14 +27,14 @@ once local route and boarding data are reliable.
 ## Technology and implementation status
 
 The commuter interface, nearby search, direction paths, and import tools
-are in place. Administrators can sign in to edit route details, draw paths and
-order boarding points. In-app verification, publication and pilot checks
-are pending.
+are in place. Administrators can edit routes and boarding points, verify local
+evidence, publish records and deactivate service. The Mandaue pilot still
+needs field verification and real-device checks.
 
 | Area | In the repository | Planned for the MVP |
 | --- | --- | --- |
-| Application | Next.js 16 App Router, React 19, strict TypeScript, public search and Better Auth admin access | Direction and boarding point review and publication |
-| Interface | HeroUI v3 and Tailwind CSS 4, mobile route finder, admin inventory and map editor | Review forms |
+| Application | Next.js 16 App Router, React 19, strict TypeScript, public search and protected route maintenance with Better Auth | Pilot validation |
+| Interface | HeroUI v3 and Tailwind CSS 4, mobile route finder, admin map editor and review forms | Real-device checks |
 | Data | PostgreSQL 16, PostGIS, Prisma ORM 7, Prisma Migrate, and spatial indexing in Docker Compose | Verified Mandaue routes |
 | Location and maps | Browser geolocation, manual pins, MapLibre GL JS, OpenStreetMap, and GeoJSON paths | Field checks in Mandaue |
 
@@ -65,7 +65,7 @@ Follow [AGENTS.md](../AGENTS.md) for repository conventions and
 - [x] **Build the mobile experience.** Test GPS and manual selection,
   destination filtering, empty results, and agreement between the list
   and the map on mobile and desktop in light and dark modes.
-- [ ] **Support route maintenance.** Let authorized administrators manage
+- [x] **Support route maintenance.** Let authorized administrators manage
   routes, directions, and boarding points. Verify that public users cannot
   modify data and that deactivated entries disappear from results.
 
