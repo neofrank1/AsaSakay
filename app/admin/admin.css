@@ -61,7 +61,7 @@
   font-weight: 560;
   border-radius: 11px;
 }
-.admin-button:hover { background: var(--tint); }
+.admin-button:hover, .directory-bar .admin-button[aria-pressed="true"] { background: var(--tint); color: var(--sea); }
 .admin-notice .admin-button { margin-top: 18px; }
 .inventory { margin-inline: auto; width: min(100%, 970px); }
 .inventory .primary { width: auto; min-height: 44px; }

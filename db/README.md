@@ -150,6 +150,28 @@ role can read the view after restoration. Stop the
 rehearsal with `docker compose -p "$restore" down`. Avoid `down -v` on any
 project whose data you want to keep.
 
+## Lugar.ph path drafts
+
+After importing the JTransit codes in admin, run `npm run db:lugar` on the
+host. It uses the admin database role and the [saved GeoJSON](inventory/lugar-cebu.geojson).
+The transaction only seeds existing inactive, unverified routes without
+directions. Repeating the command preserves edits. No landmarks become
+boarding points. See [map editing](../README.md#edit-lugarph-paths).
+
+The December 25, 2026 snapshot matches 40 codes, including 27 OpenStreetMap
+paths and 13 archived DOTC paths. Code matches do not establish current
+service. Each source line stays in travel order, including any return leg.
+The importer removes only consecutive identical coordinates.
+
+To prepare a replacement snapshot, download the
+[Lugar.ph Cebu file](https://github.com/lugarph/lugar-ph-routes/blob/main/cebu_jeepney_network.geojson)
+and run `npm run db:lugar -- --prepare /path/to/cebu_jeepney_network.geojson`.
+This updates the file only. Review its diff before importing.
+The snapshot records the upstream SHA-256 and source links. Geometry from
+[Lugar.ph](https://github.com/lugarph/lugar-ph-routes), ©
+[OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and
+the DOTC Cebu archive, is distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
 ## Route review
 
 [The JTransit inventory](inventory/jtransit.json) is a research snapshot

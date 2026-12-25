@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { databaseClient } from "../db/connection.mjs";
+import { importLugar } from "../db/inventory/import-lugar.mjs";
 import snapshot from "../db/inventory/jtransit.json" with { type: "json" };
 import "./setup.mjs";
 
@@ -110,6 +111,36 @@ test("only provisioned administrators can maintain the inventory", async (t) => 
         else assert.ok(route.name.includes(item.directions[0].stops[0]));
       }
       assert.equal(await getPrisma().publishedBoarding.count(), before);
+      // A full import must never seed directions on unrelated, preexisting test records.
+      if (!original.length) {
+        const imported = await importLugar(db);
+        try {
+          assert.equal(imported.created.length, 40);
+          assert.deepEqual(imported.skipped, []);
+          const paths = await owner.routeDirection.findMany({ where: { routeCode: where.code },
+            include: { boardings: true } });
+          assert.equal(paths.length, 40);
+          assert.ok(paths.every((row) => !row.active && !row.verifiedOn && !row.boardings.length));
+          const id = paths.find((row) => row.routeCode === "01C").id;
+          const url = `/api/admin/routes?directionId=${encodeURIComponent(id)}&review=1`;
+          const state = await (await routes.GET(request(url, cookie))).json();
+          assert.equal(state.draft.vertices.length, 286);
+          for (const operation of ["verify", "publish"]) {
+            assert.equal((await inventory(cookie, {
+              action: "review", id, version: state.version, target: "all", operation,
+              source: "Test", verifiedOn: "2025-01-01",
+            })).status, 409);
+          }
+          const edit = { ...state.draft, vertices: state.draft.vertices.slice(1) };
+          assert.equal((await inventory(cookie, { action: "saveDirection", draft: edit })).status, 200);
+          assert.equal((await importLugar(db)).created.length, 0);
+          const updated = await (await routes.GET(request(url, cookie))).json();
+          assert.deepEqual(updated.draft.vertices, edit.vertices);
+          assert.equal(await getPrisma().publishedBoarding.count(), before);
+        } finally {
+          await owner.routeDirection.deleteMany({ where: { routeCode: where.code } });
+        }
+      }
       if (missing.length) {
         const revised = { name: "Edited", source: "Local check", active: true, verifiedOn: new Date("2025-01-01") };
         await owner.route.update({ where: { code: missing[0] }, data: revised });

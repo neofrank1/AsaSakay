@@ -7,6 +7,7 @@ import type { FormEvent } from "react";
 import { JTransitImport, JTransitReference } from "./jtransit";
 import type { MapReference } from "./jtransit";
 import type { DirectionDraft } from "@/lib/direction";
+import { lugarDirectionId, needsLugarReviewDetails } from "@/lib/direction";
 import type { catalog } from "@/lib/server/jtransit";
 import { Review } from "./review";
 import { DirectionEditor } from "./direction-editor";
@@ -156,6 +157,7 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
 }) {
   const [receipt, setReceipt] = useState("");
   const [search, setSearch] = useState("");
+  const [lugarOnly, setLugarOnly] = useState(false);
   const [change, setChange] = useState<Change | null>(null);
   const [editor, setEditor] = useState<{ route: InventoryRoute; id?: string; reference?: MapReference } | null>(null);
   const [previews, setPreviews] = useState<DirectionDraft[]>([]);
@@ -164,7 +166,9 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
   if (editor) return <DirectionEditor {...editor} onClose={() => setEditor(null)} />;
 
   const existing = new Set(routes.map((route) => route.code));
-  const visible = routes.filter((route) =>
+  const lugarRoutes = routes.filter((route) =>
+    route.directions.some(({ id }) => id === lugarDirectionId(route.code)));
+  const visible = (lugarOnly ? lugarRoutes : routes).filter((route) =>
     [route.code, route.name, ...route.directions.map((d) => d.destination)].some((value) =>
       value.toLowerCase().includes(search.toLowerCase().trim())));
   const published = routes.filter((route) => route.published > 0).length;
@@ -214,6 +218,10 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
       <section className="directory">
         <div className="directory-bar flex items-center justify-between gap-3 flex-wrap">
           <h2>Routes ({visible.length})</h2>
+          {!!lugarRoutes.length && <Button className="admin-button" variant="outline"
+            aria-pressed={lugarOnly} onPress={() => setLugarOnly(!lugarOnly)}>
+            Lugar.ph ({lugarRoutes.length})
+          </Button>}
           <TextField aria-label="Search routes" value={search} onChange={setSearch}>
             <Search size={17} />
             <Input placeholder="Code, name or destination" />
@@ -246,6 +254,7 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
                       {direction.publicStops ? `${direction.publicStops} public` : "Unpublished"}
                     </span>
                     <Button className="admin-button" variant="outline" size="sm"
+                      isDisabled={needsLugarReviewDetails(route.code, direction, direction.boardings.length)}
                       onPress={() => setReviewId(direction.id)}>
                       <ShieldCheck size={16} /> Review
                     </Button>
@@ -254,6 +263,8 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
                       <MapPin size={16} /> Edit map
                     </Button>
                   </div>
+                  {needsLugarReviewDetails(route.code, direction, direction.boardings.length) &&
+                    <p>Edit the map to confirm the trip, replace the direction label and destination, and add boarding points.</p>}
                   <ol className="list-decimal pl-5">
                     {direction.boardings.map(({ point }, index) => (
                       <li key={index}>{point.name} · {point.boardingSide}</li>

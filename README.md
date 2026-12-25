@@ -123,6 +123,19 @@ Confirm route names, both directions and boarding sides
 locally before using **Review**. See [source attribution and the separate
 reviewed import](db/README.md#route-review).
 
+### Edit Lugar.ph paths
+
+In [admin](http://localhost:3000/admin), select **Lugar.ph**, expand a code
+such as **01C**, and choose **Edit map**. Zoom in under **Draw path** to
+edit individual points. These drafts support **Save draft** before any
+boarding points have been recorded.
+
+A line may cover an entire circuit. Check the streets and direction against
+local evidence. Keep the relevant trip, change the source label to a direction
+label, set the signboard destination and add confirmed stops with boarding
+sides. Review the return trip independently. See the
+[Lugar.ph import instructions](db/README.md#lugarph-path-drafts) for coverage and sources.
+
 ### Preview a route file
 
 After importing the route codes, open **Import JTransit** and choose a

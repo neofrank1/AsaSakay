@@ -17,6 +17,7 @@
     "preview:check": "node preview/check.mjs",
     "preview:stop": "docker compose -f docker-compose.yml -f preview/compose.yml rm --stop --force phone commuter",
     "db:pilot": "node --env-file=.env db/inventory/prepare-pilot.mjs",
+    "db:lugar": "node --env-file-if-exists=.env db/inventory/import-lugar.mjs",
     "db:import": "node --env-file-if-exists=.env db/import.mjs",
     "test": "npm run test:db && node --env-file-if-exists=.env --conditions=react-server --test tests/*.test.mjs",
     "test:db": "node --env-file-if-exists=.env --test db/tests/*.test.mjs",

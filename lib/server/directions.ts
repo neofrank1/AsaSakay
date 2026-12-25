@@ -70,6 +70,9 @@ export function saveDirection(draft: DirectionDraft) {
         UPDATE route_directions SET label = ${label}, destination = ${destination},
           source = ${source}, path = ST_GeomFromGeoJSON(${path}::text), active = false, verified_on = NULL
         WHERE id = ${id} AND route_code = ${draft.code} AND xmin::text = ${draft.revision}
+          AND (${draft.stops.length > 0} OR NOT EXISTS (
+            SELECT FROM route_boarding_points WHERE direction_id = ${id}
+          ))
       `;
       if (!changed) throw new DraftConflict("This direction changed. Reopen it to load the latest version.");
     } else {

@@ -53,6 +53,8 @@ export function DirectionMap({ draft, pin, mode, selected, offline, fallback, ad
   useEffect(() => {
     if (!view) return;
     const { map } = view;
+    // Long Cebu circuits need a wider extent than the default Mandaue overview.
+    if (offline) map.setMinZoom(9);
     map.doubleClickZoom.disable();
     map.addSource("draft", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     for (const [id, color, width] of [["outline", "#ffffff", 9], ["path", "#00796e", 5]] as const) {
@@ -68,7 +70,7 @@ export function DirectionMap({ draft, pin, mode, selected, offline, fallback, ad
       map.removeLayer("outline");
       map.removeSource("draft");
     };
-  }, [view]);
+  }, [view, offline]);
 
   useEffect(() => {
     if (view && mode === "preview") fitDraft(view);
@@ -108,7 +110,34 @@ export function DirectionMap({ draft, pin, mode, selected, offline, fallback, ad
     }
     const pins = stops.map(({ point }, index) => marker(point, index, "stops", String(index + 1)));
     if (mode === "path") {
-      vertices.forEach((point, index) => pins.push(marker(point, index, "path", "")));
+      // Keep the full line, but avoid stacking hundreds of draggable buttons at overview zoom.
+      const handles = new Map<number, ReturnType<typeof marker>>();
+      function drawHandles() {
+        const bounds = map.getBounds();
+        const cells = new Set<string>();
+        const visible = new Set<number>();
+        vertices.forEach((point, index) => {
+          if (!bounds.contains(point)) return;
+          const { x, y } = map.project(point);
+          const cell = `${Math.floor(x / 16)},${Math.floor(y / 16)}`;
+          if (cells.has(cell) && index !== selected) return;
+          cells.add(cell);
+          visible.add(index);
+          if (!handles.has(index)) handles.set(index, marker(point, index, "path", ""));
+        });
+        handles.forEach((handle, index) => {
+          if (visible.has(index)) return;
+          handle.remove();
+          handles.delete(index);
+        });
+      }
+      drawHandles();
+      map.on("moveend", drawHandles);
+      return () => {
+        map.off("moveend", drawHandles);
+        handles.forEach((handle) => handle.remove());
+        pins.forEach((pin) => pin.remove());
+      };
     } else if (vertices.length) {
       pins.push(marker(vertices[0], 0, "path", "Start"));
       if (vertices.length > 1) pins.push(marker(vertices.at(-1)!, vertices.length - 1, "path", "End"));

@@ -1,5 +1,18 @@
 export type Coordinate = [longitude: number, latitude: number];
 
+export const lugarDestination = "Destination unconfirmed";
+
+export function lugarDirectionId(code: string) {
+  return `lugar-cebu:${code}`;
+}
+
+export function needsLugarReviewDetails(code: string, direction: {
+  id: string | null; label: string; destination: string;
+}, stopCount: number) {
+  return direction.id === lugarDirectionId(code) &&
+    (!stopCount || direction.label.startsWith("Lugar.ph ·") || direction.destination === lugarDestination);
+}
+
 export type EditorStop = {
   id: string | null;
   name: string;
@@ -43,7 +56,7 @@ export function validateDirection(value: unknown): string | null {
   if (vertices.some(([x, y], i) => i > 0 && vertices[i - 1][0] === x && vertices[i - 1][1] === y)) {
     return "Move or remove adjacent path points at the same location.";
   }
-  if (!Array.isArray(stops) || !stops.length || stops.length > 300) {
+  if (!Array.isArray(stops) || (!stops.length && id !== lugarDirectionId(code)) || stops.length > 300) {
     return "Add between 1 and 300 boarding points.";
   }
   const ids = new Set<string>();

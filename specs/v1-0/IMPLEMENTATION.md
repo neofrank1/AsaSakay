@@ -182,3 +182,14 @@ preview returned empty results while the draft was unverified.
 Release when a commuter can identify the correct jeepney and boarding
 point and confirm the direction on the map. Keep expansion to other cities
 and the features deferred in [GOAL.md](../GOAL.md) outside this release.
+
+## 6A. Import editable Lugar.ph geometry
+
+- [x] Match the 64 inventory codes exactly and [import 40 paths](../../db/README.md#lugarph-path-drafts)
+  as private drafts. Preserve route order, attribution and existing edits.
+- [x] Filter Lugar.ph routes in admin, preview each path and save geometry
+  changes without inventing stops. Block review until a direction label,
+  destination and boarding points are supplied.
+
+The remaining 24 codes include 21D. Source lines can include full circuits
+or historical service. Local verification still applies before publication.

@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { getPrisma } from "@/lib/server/db";
 import { DraftConflict, readDirection } from "@/lib/server/directions";
 import { isVerified, reviewRecords, reviewTargets } from "@/lib/review";
+import { needsLugarReviewDetails } from "@/lib/direction";
 import type { DirectionReview, ReviewRecord } from "@/lib/review";
 
 type Status = { active: boolean; verifiedOn: Date | null; source: string };
@@ -78,6 +79,10 @@ export function applyReview(change: Change) {
     const review = await snapshot(tx, id);
     if (!review || review.version !== version) {
       throw new DraftConflict("The inventory changed. Reopen this review before continuing.");
+    }
+    if (operation !== "deactivate" &&
+        needsLugarReviewDetails(review.draft.code, review.draft, review.stops.length)) {
+      throw new DraftConflict("Set the direction label, destination and boarding points before review.");
     }
     const targets = reviewTargets(review, operation, target);
     if (!targets.length) throw new DraftConflict("No matching records to update.");

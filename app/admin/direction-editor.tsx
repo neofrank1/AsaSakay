@@ -3,7 +3,7 @@ import { ArrowDown, ArrowLeft, ArrowUp, Eye, MapPin, Route, Save, Trash2 } from 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { InventoryRoute } from "@/lib/server/admin-routes";
-import { validateDirection } from "@/lib/direction";
+import { lugarDirectionId, needsLugarReviewDetails, validateDirection } from "@/lib/direction";
 import type { Coordinate, DirectionDraft, EditorStop } from "@/lib/direction";
 import { DirectionMap } from "./direction-map";
 import type { Mode } from "./direction-map";
@@ -168,7 +168,7 @@ function Editor({ initial, reference, onClose }: {
                 {names.map((name, index) => <option key={index} value={name}>{index + 1}. {name}</option>)}
               </select>
             </label>}
-            <p>{mode === "path" ? "Tap to draw in travel order. Drag a point to move it or select one to insert after it." :
+            <p>{mode === "path" ? "Zoom in for more points. Drag to move a point or select one and tap to insert after it." :
               mode === "stops" ? "Tap to add a boarding point. Drag a numbered pin to adjust its location." :
                 `${draft.label || "Direction"} → ${draft.destination || "Destination"}`}</p>
             {offline && <p>Using the Mandaue overview. <button className="underline" onClick={() => setOffline(false)}>Retry live map</button></p>}
@@ -177,6 +177,14 @@ function Editor({ initial, reference, onClose }: {
         <div className="editor-details grid gap-4">
           <section className="editor-panel grid gap-3">
             <h2>Direction details</h2>
+            {draft.id === lugarDirectionId(draft.code) && <div>
+              <p>Path from <a className="underline" href="https://github.com/lugarph/lugar-ph-routes"
+                target="_blank" rel="noreferrer">Lugar.ph</a> · © OpenStreetMap contributors · ODbL 1.0</p>
+              {needsLugarReviewDetails(draft.code, draft, stops.length) && <p className="warning">
+                This path may include a return trip. You can save path edits now. Before review, check travel order,
+                replace the direction label and destination, and add confirmed boarding points.
+              </p>}
+            </div>}
             {reference && <p className="warning">Unverified {names ? "JTransit listing" : "GeoJSON preview"}.
               Confirm the destination, travel order and boarding sides before review.</p>}
             {([["label", "Direction label", 100], ["destination", "Destination", 160], ["source", "Source", 500]] as const)
