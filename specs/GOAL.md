@@ -27,13 +27,14 @@ once local route and boarding data are reliable.
 ## Technology and implementation status
 
 The commuter interface, nearby search, direction paths, and import tools
-are in place. Administrators can sign in to manage route details. Map
-editing, in-app verification, publication, and pilot checks are pending.
+are in place. Administrators can sign in to edit route details, draw paths and
+order boarding points. In-app verification, publication and pilot checks
+are pending.
 
 | Area | In the repository | Planned for the MVP |
 | --- | --- | --- |
-| Application | Next.js 16 App Router, React 19, strict TypeScript, public search and Better Auth admin access | Direction, boarding point, and publication operations |
-| Interface | HeroUI v3 and Tailwind CSS 4, mobile route finder and admin inventory | Map editor and review forms |
+| Application | Next.js 16 App Router, React 19, strict TypeScript, public search and Better Auth admin access | Direction and boarding point review and publication |
+| Interface | HeroUI v3 and Tailwind CSS 4, mobile route finder, admin inventory and map editor | Review forms |
 | Data | PostgreSQL 16, PostGIS, Prisma ORM 7, Prisma Migrate, and spatial indexing in Docker Compose | Verified Mandaue routes |
 | Location and maps | Browser geolocation, manual pins, MapLibre GL JS, OpenStreetMap, and GeoJSON paths | Field checks in Mandaue |
 

@@ -34,9 +34,9 @@ test("only provisioned administrators can maintain the inventory", async (t) => 
   const draft = { action: "create", code, name: "Test route", source: "Synthetic test" };
   t.after(async () => {
     const codes = { in: [code, shared] };
-    await owner.routeBoardingPoint.deleteMany({ where: { pointId } });
+    await owner.routeBoardingPoint.deleteMany({ where: { direction: { routeCode: codes } } });
     await owner.routeDirection.deleteMany({ where: { routeCode: codes } });
-    await owner.boardingPoint.deleteMany({ where: { id: pointId } });
+    await owner.boardingPoint.deleteMany({ where: { OR: [{ id: pointId }, { source: code }] } });
     await owner.route.deleteMany({ where: { code: codes } });
     await owner.user.deleteMany({ where: { email } });
     await Promise.all([owner.$disconnect(), db.$disconnect(), getPrisma().$disconnect()]);
@@ -97,8 +97,59 @@ test("only provisioned administrators can maintain the inventory", async (t) => 
   assert.equal((await read()).active, false);
   assert.equal((await read()).verifiedOn, null);
 
+  const load = (id, auth = cookie) => routes.GET(request(`/api/admin/routes?directionId=${id}`, auth));
+  const save = (draft) => inventory(cookie, { action: "saveDirection", draft });
+  const direction = {
+    code, label: "Return", destination: "Terminus", source: code, id: null, revision: null,
+    vertices: [[1, 2], [1, 1]], stops: [
+      { id: null, name: "First", side: "East", point: [1, 2] },
+      { id: null, name: "Second", side: "West", point: [1, 1] },
+    ],
+  };
+  assert.equal((await load(code, "")).status, 401);
+  assert.equal((await load("missing")).status, 404);
+  for (const invalid of [
+    { vertices: [[1, 1]] }, { vertices: [[1, 1], [1, 1]] }, { vertices: [[181, 0], [1, 0]] },
+    { stops: [] }, { stops: [{ ...direction.stops[0], side: " " }] },
+    { stops: [{ ...direction.stops[0], point: [1, 100] }] },
+  ]) {
+    assert.equal((await save({ ...direction, ...invalid })).status, 400);
+  }
+  const created = await save({ ...direction, active: true });
+  assert.equal(created.status, 201);
+  const { id } = await created.json();
+  assert.equal((await save(direction)).status, 409);
+  const saved = await (await load(id)).json();
+  assert.deepEqual(saved.vertices, direction.vertices);
+  assert.deepEqual(saved.stops.map((stop) => stop.name), ["First", "Second"]);
+  const [first, second] = saved.stops;
+  assert.equal((await save({ ...saved, stops: [first, first] })).status, 400);
+  assert.equal((await save({ ...saved, stops: [{ ...first, id: pointId }] })).status, 409);
+  assert.deepEqual(await (await load(id)).json(), saved);
+  const reordered = [{ ...second, point: [1.25, 1] }, first];
+  assert.equal((await save({ ...saved, stops: reordered })).status, 200);
+  assert.equal((await save(saved)).status, 409);
+  const edited = await (await load(id)).json();
+  assert.deepEqual(edited.stops, reordered);
+  assert.equal((await save({ ...edited, stops: [first] })).status, 200);
+  assert.deepEqual((await (await load(id)).json()).stops, [first]);
+
+  await owner.route.update({ where: { code }, data: verified });
+  const outbound = await (await load(code)).json();
+  const stop = { ...outbound.stops[0], side: "Changed" };
+  assert.equal((await save({ ...outbound, source: code, stops: [stop] })).status, 200);
+  assert.notEqual((await (await load(code)).json()).stops[0].id, pointId);
+  assert.deepEqual((await (await load(shared)).json()).stops, outbound.stops);
+  assert.deepEqual(await publicOptions(), [{ code: shared }]);
+  for (const row of await owner.routeDirection.findMany({ where: { routeCode: code } })) {
+    assert.equal(row.active, false);
+    assert.equal(row.verifiedOn, null);
+  }
+
   await owner.user.update({ where: { email }, data: { isAdmin: false } });
   assert.throws(provision);
+  assert.equal((await load(id)).status, 403);
+  assert.equal((await save(saved)).status, 403);
   assert.equal((await inventory(cookie)).status, 403);
   assert.equal((await inventory(cookie, draft)).status, 403);
   assert.equal((await authenticate(request("/api/auth/sign-out", cookie, {}))).status, 200);

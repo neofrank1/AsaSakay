@@ -4,6 +4,7 @@ import { Button, Input, Label, Modal, TextField } from "@heroui/react";
 import { ArrowRight, BusFront, ChevronDown, CirclePause, FilePenLine, LogOut, MapPin, Pencil, Plus, Search, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { DirectionEditor } from "./direction-editor";
 import type { InventoryRoute } from "@/lib/server/admin-routes";
 
 async function submit(url: string, body: object) {
@@ -148,6 +149,9 @@ function RouteForm({ change, close }: { change: Change; close: () => void }) {
 export function Dashboard({ name, routes }: { name: string; routes: InventoryRoute[] }) {
   const [search, setSearch] = useState("");
   const [change, setChange] = useState<Change | null>(null);
+  const [editor, setEditor] = useState<{ route: InventoryRoute; id?: string } | null>(null);
+  if (editor) return <DirectionEditor {...editor} onClose={() => setEditor(null)} />;
+
   const visible = routes.filter((route) =>
     [route.code, route.name, ...route.directions.map((d) => d.destination)].some((value) =>
       value.toLowerCase().includes(search.toLowerCase().trim())));
@@ -199,7 +203,14 @@ export function Dashboard({ name, routes }: { name: string; routes: InventoryRou
               {!route.directions.length && <p>No directions recorded.</p>}
               {route.directions.map((direction) => (
                 <div key={direction.id} className="my-4">
-                  <h2>{direction.label} → {direction.destination}</h2>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h2>{direction.label} → {direction.destination}</h2>
+                    {!direction.active && <span className="admin-access">Unpublished</span>}
+                    <Button className="admin-button" variant="outline" size="sm"
+                      onPress={() => setEditor({ route, id: direction.id })}>
+                      <MapPin size={16} /> Edit map
+                    </Button>
+                  </div>
                   <ol className="list-decimal pl-5">
                     {direction.boardings.map(({ point }, index) => (
                       <li key={index}>{point.name} · {point.boardingSide}</li>
@@ -210,6 +221,9 @@ export function Dashboard({ name, routes }: { name: string; routes: InventoryRou
               <div className="flex flex-wrap gap-3 mt-4">
                 <Button className="admin-button" variant="outline" onPress={() => setChange({ action: "edit", route })}>
                   <Pencil size={16} /> Edit details
+                </Button>
+                <Button className="admin-button" variant="outline" onPress={() => setEditor({ route })}>
+                  <Plus size={16} /> Add direction
                 </Button>
                 {route.active && <Button className="admin-button" variant="outline"
                   onPress={() => setChange({ action: "deactivate", route })}>

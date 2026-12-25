@@ -26,9 +26,14 @@ successfully, open [AsaSakay](http://localhost:3000). Public queries use
 `asasakay_app` to read reviewed boarding data. Admin requests use a separate
 `asasakay_admin` connection.
 
-Source edits reload automatically. After changing the lockfile, run
-`docker compose down` and `docker compose up` to reinstall dependencies.
-The `pgdata` volume survives shutdown. Keep its credentials stable.
+Source edits reload automatically. After changing dependencies, run
+`docker compose down` and `docker compose up`. The migration service runs
+`npm ci` on a new volume or when the package files, Node runtime or npm
+version change. It caches npm packages and Prisma engines between starts.
+To force a clean install, stop the app and remove the install marker with
+`docker compose run --rm --no-deps migrate rm -f node_modules/.compose-install`,
+then run `docker compose up`. Keep the `pgdata` volume and its credentials
+intact.
 
 See [database operations](db/README.md) for migrations, tests, the
 [JTransit inventory](db/inventory/jtransit.json), and reviewed imports.
@@ -45,6 +50,21 @@ directions and boarding sides. New routes start as drafts. Saving edited
 details removes the route from public search and clears its verification.
 Deactivation hides the route while retaining its history. Use the existing
 [reviewed import process](db/README.md#route-review) to publish verified data.
+
+### Edit a direction
+
+1. Expand a route and choose **Add direction** or **Edit map**. Enter the
+   direction label, destination and source. Record each trip independently.
+2. Use **Draw path** to tap points in travel order. Drag points to move them.
+   Select a point to remove it or insert another immediately after it.
+3. Use **Add stops** to place numbered boarding points. Enter each name
+   and boarding side. Drag pins to move them and use the arrows to reorder.
+4. Check **Preview**, then **Save draft**. Saving withdraws this direction
+   from public results until reviewed. Editing a shared stop preserves the
+   original on other directions. Reload a stale direction before editing again.
+
+Map editing requires WebGL. The local overview has limited detail, so
+confirm street positions with a reliable source before publication.
 
 ## Commuter map
 

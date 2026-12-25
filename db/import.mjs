@@ -76,8 +76,9 @@ async function importRoute(client, route) {
         INSERT INTO boarding_points (id, name, boarding_side, location, active, source, verified_on)
         VALUES (${pointId}, ${name}, ${side}, ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography,
                 true, ${source}, ${date}::date)
-        ON CONFLICT (id) DO UPDATE SET source = EXCLUDED.source, verified_on = EXCLUDED.verified_on
-        WHERE boarding_points.active AND boarding_points.name = EXCLUDED.name
+        ON CONFLICT (id) DO UPDATE SET source = EXCLUDED.source, verified_on = EXCLUDED.verified_on, active = true
+        WHERE (boarding_points.active OR boarding_points.verified_on IS NULL)
+          AND boarding_points.name = EXCLUDED.name
           AND boarding_points.boarding_side = EXCLUDED.boarding_side
           AND ST_Equals(boarding_points.location::geometry, EXCLUDED.location::geometry)
       `;

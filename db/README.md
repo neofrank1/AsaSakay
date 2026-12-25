@@ -20,8 +20,8 @@ shared across databases in one cluster. Changing a password in `.env`
 does not rotate an existing role's password.
 
 The second connection, `ADMIN_DATABASE_URL`, runs as `asasakay_admin`.
-It can read identities, manage sessions, inspect inventory and update route
-metadata. Only the owner provisions accounts and grants administrator access.
+It can read identities, manage sessions, inspect inventory, edit route
+metadata and save direction drafts with ordered boarding points. Only the owner provisions accounts and grants administrator access.
 
 ## Administrator accounts
 

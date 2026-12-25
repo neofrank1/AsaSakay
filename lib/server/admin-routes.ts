@@ -11,7 +11,7 @@ export async function listRoutes() {
         directions: {
           orderBy: { label: "asc" },
           select: {
-            id: true, label: true, destination: true,
+            id: true, label: true, destination: true, active: true,
             boardings: {
               orderBy: { sequence: "asc" },
               select: { point: { select: { name: true, boardingSide: true } } },

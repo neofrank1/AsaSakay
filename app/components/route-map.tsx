@@ -2,13 +2,13 @@
 
 import { Button, Spinner } from "@heroui/react";
 import { Crosshair, MapPin, MapPinOff, Minus, MousePointerClick, Plus } from "lucide-react";
-import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import type { Map as MapLibreMap } from "maplibre-gl";
+import { useEffect, useState } from "react";
 import type { NearbyBoarding } from "@/lib/server/routes";
+import { mandaue, useBaseMap } from "./use-base-map";
+import type { LoadedMap } from "./use-base-map";
 import type { Origin } from "./finder";
 
-type MapLibrary = typeof import("maplibre-gl");
-type LoadedMap = { map: MapLibreMap; lib: MapLibrary };
 type Props = {
   origin: Origin | null;
   radius: number;
@@ -18,23 +18,7 @@ type Props = {
   onCancel: () => void;
 };
 
-const mandaue: [number, number] = [123.937, 10.329];
 const coordinates = (point: Origin): [number, number] => [point.longitude, point.latitude];
-
-// Web Mercator bounds of the four Mandaue overview tiles at zoom 12.
-const overview: StyleSpecification = {
-  version: 8,
-  sources: {
-    overview: {
-      type: "image", url: "/mandaue.webp",
-      coordinates: [
-        [123.837890625, 10.401377555], [124.013671875, 10.401377555],
-        [124.013671875, 10.228437266], [123.837890625, 10.228437266],
-      ],
-    },
-  },
-  layers: [{ id: "overview", type: "raster", source: "overview" }],
-};
 
 function padding(map: MapLibreMap) {
   const { clientWidth, clientHeight } = map.getContainer();
@@ -117,53 +101,9 @@ type MapViewProps = Props & {
 };
 
 function MapView({ origin, radius, selected, choosing, onPin, onCancel, offline, fallback, retry }: MapViewProps) {
-  const container = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<LoadedMap>();
-  const [error, setError] = useState(false);
-  const pick = useEffectEvent((point: Origin) => {
-    if (choosing || !origin) onPin(point);
+  const { container, view, error } = useBaseMap(offline, fallback, ([longitude, latitude]) => {
+    if (choosing || !origin) onPin({ latitude, longitude });
   });
-  const unavailable = useEffectEvent(() => {
-    if (!offline) fallback();
-    else setError(true);
-  });
-
-  useEffect(() => {
-    let active = true;
-    let instance: MapLibreMap | undefined;
-    const timeout = window.setTimeout(() => unavailable(), 8000);
-    async function load() {
-      const lib = await import("maplibre-gl");
-      if (!active || !container.current) return;
-      const map = new lib.Map({
-        container: container.current, style: offline ? overview : "https://tiles.openfreemap.org/styles/liberty",
-        center: mandaue, zoom: 13, minZoom: offline ? 12 : 2, maxZoom: offline ? 15 : 19, dragRotate: false,
-        attributionControl: offline ? {
-          customAttribution: '<a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        } : {},
-        pitchWithRotate: false, renderWorldCopies: false,
-      });
-      instance = map;
-      map.touchZoomRotate.disableRotation();
-      map.on("click", ({ lngLat }) => pick({ latitude: lngLat.lat, longitude: lngLat.lng }));
-      map.on("error", (event) => {
-        if (active && (!map.isStyleLoaded() || ("sourceId" in event && event.sourceId === "openmaptiles"))) unavailable();
-      });
-      map.once("load", () => {
-        clearTimeout(timeout);
-        if (active) setView({ map, lib });
-      });
-    }
-    load().catch(() => {
-      clearTimeout(timeout);
-      if (active) setError(true);
-    });
-    return () => {
-      active = false;
-      clearTimeout(timeout);
-      instance?.remove();
-    };
-  }, [offline]);
 
   useEffect(() => {
     if (!view) return;

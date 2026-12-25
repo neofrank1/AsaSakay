@@ -144,7 +144,7 @@ source and fallback coverage. Real-device checks remain in Phase 5.
 - [x] Build the HeroUI dashboard to search routes, inspect directions and
   boarding sides, create drafts, edit route details and deactivate routes.
   Clear verification when route details are edited.
-- [ ] Add direction, path, boarding point and stop sequence editors. Preview
+- [x] Add direction, path, boarding point and stop sequence editors. Preview
   each direction on the map and validate geometry before saving.
 - [ ] Add verification, publication and deactivation controls for directions,
   points and their associations. Require re-verification after material
