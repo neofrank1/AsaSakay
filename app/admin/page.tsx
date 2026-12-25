@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Map } from "lucide-react";
+import { catalog } from "@/lib/server/jtransit";
 import { listRoutes } from "@/lib/server/admin-routes";
 import { adminAccess } from "@/lib/server/auth";
 import { Dashboard, SignIn, SignOut } from "./workspace";
@@ -39,7 +40,7 @@ async function Workspace() {
       </section>
     );
   }
-  return <Dashboard name={access.name} routes={routes} />;
+  return <Dashboard name={access.name} routes={routes} catalog={catalog} />;
 }
 
 export default function AdminPage() {

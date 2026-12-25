@@ -4,6 +4,8 @@ import { Button, Input, Label, Modal, TextField } from "@heroui/react";
 import { ArrowRight, BusFront, ChevronDown, CirclePause, FilePenLine, LogOut, MapPin, Pencil, Plus, Search, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { JTransitImport, JTransitReference } from "./jtransit";
+import type { catalog } from "@/lib/server/jtransit";
 import { Review } from "./review";
 import { DirectionEditor } from "./direction-editor";
 import type { InventoryRoute } from "@/lib/server/admin-routes";
@@ -147,7 +149,10 @@ function RouteForm({ change, close }: { change: Change; close: () => void }) {
   );
 }
 
-export function Dashboard({ name, routes }: { name: string; routes: InventoryRoute[] }) {
+export function Dashboard({ name, routes, catalog: snapshot }: {
+  name: string; routes: InventoryRoute[]; catalog: typeof catalog;
+}) {
+  const [receipt, setReceipt] = useState("");
   const [search, setSearch] = useState("");
   const [change, setChange] = useState<Change | null>(null);
   const [editor, setEditor] = useState<{ route: InventoryRoute; id?: string } | null>(null);
@@ -155,6 +160,7 @@ export function Dashboard({ name, routes }: { name: string; routes: InventoryRou
   if (reviewId) return <Review id={reviewId} onClose={() => setReviewId(null)} />;
   if (editor) return <DirectionEditor {...editor} onClose={() => setEditor(null)} />;
 
+  const existing = new Set(routes.map((route) => route.code));
   const visible = routes.filter((route) =>
     [route.code, route.name, ...route.directions.map((d) => d.destination)].some((value) =>
       value.toLowerCase().includes(search.toLowerCase().trim())));
@@ -170,13 +176,20 @@ export function Dashboard({ name, routes }: { name: string; routes: InventoryRou
       </div>
       <div className="flex items-center justify-between gap-3 flex-wrap my-6">
         <div><h1>Route inventory</h1><p>Mandaue City, Cebu</p></div>
-        <Button className="primary" onPress={() => setChange({ action: "create" })}><Plus /> New route</Button>
+        <div className="flex items-center flex-wrap gap-2">
+          <JTransitImport snapshot={snapshot} existing={existing} onComplete={(message) => {
+            setSearch("");
+            setReceipt(message);
+          }} />
+          <Button className="primary" onPress={() => setChange({ action: "create" })}><Plus /> New route</Button>
+        </div>
       </div>
       <div className="stats grid gap-3 grid-cols-3">
         <div><BusFront /><strong>{published}</strong>Published routes</div>
         <div><FilePenLine /><strong>{drafts}</strong>Drafts</div>
         <div><MapPin /><strong>{options}</strong>Public boarding options</div>
       </div>
+      {receipt && <p className="import-receipt" role="status">{receipt}</p>}
       <section className="directory">
         <div className="directory-bar flex items-center justify-between gap-3 flex-wrap">
           <h2>Routes ({visible.length})</h2>
@@ -234,6 +247,7 @@ export function Dashboard({ name, routes }: { name: string; routes: InventoryRou
                 <Button className="admin-button" variant="outline" onPress={() => setEditor({ route })}>
                   <Plus size={16} /> Add direction
                 </Button>
+                {snapshot.codes.includes(route.code) && <JTransitReference code={route.code} />}
                 {route.active && <Button className="admin-button" variant="outline"
                   onPress={() => setChange({ action: "deactivate", route })}>
                   <CirclePause size={16} /> Deactivate

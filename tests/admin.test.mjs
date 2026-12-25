@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { databaseClient } from "../db/connection.mjs";
+import snapshot from "../db/inventory/jtransit.json" with { type: "json" };
 import "./setup.mjs";
 
 const { POST: authenticate } = await import("../app/api/auth/[...all]/route.ts");
@@ -67,6 +68,56 @@ test("only provisioned administrators can maintain the inventory", async (t) => 
   const read = () => owner.route.findUniqueOrThrow({ where: { code } });
   assert.equal((await read()).active, false);
   assert.equal((await read()).verifiedOn, null);
+
+  const bulk = { action: "importJTransit" };
+  const listing = (routeCode, auth = cookie) => routes.GET(request(
+    `/api/admin/routes?jtransit=${encodeURIComponent(routeCode)}`, auth,
+  ));
+  await t.test("JTransit imports only missing drafts and preserves existing records", async () => {
+    assert.equal((await inventory("", bulk)).status, 401);
+    assert.equal((await inventory(cookie, bulk, "https://other.example")).status, 403);
+    assert.equal((await inventory(cookie, { ...bulk, active: true, routes: [] })).status, 400);
+    assert.equal((await listing("21D", "")).status, 401);
+    assert.equal((await listing("unknown")).status, 404);
+    const reference = await listing("21D");
+    assert.equal(reference.headers.get("cache-control"), "private, no-store");
+    assert.deepEqual((await reference.json()).directions.map((d) => d.stops.length), [59, 57]);
+    assert.deepEqual((await (await listing("22I")).json()).directions, []);
+
+    const codes = snapshot.routes.map((item) => item.code);
+    assert.equal(new Set(codes).size, 64);
+    const original = await owner.route.findMany({ where: { code: { in: codes } } });
+    const missing = codes.filter((code) => !original.some((route) => route.code === code));
+    const where = { code: { in: missing } };
+    const before = await getPrisma().publishedBoarding.count();
+    try {
+      const first = await inventory(cookie, bulk);
+      assert.equal(first.status, 200);
+      assert.deepEqual(await first.json(), { created: missing.length, skipped: original.length });
+      const added = await owner.route.findMany({ where, include: { directions: true } });
+      assert.equal(added.length, missing.length);
+      for (const route of added) {
+        assert.equal(route.active, false);
+        assert.equal(route.verifiedOn, null);
+        assert.deepEqual(route.directions, []);
+        const item = snapshot.routes.find((item) => item.code === route.code);
+        assert.ok(route.source.includes(item.source) && route.source.includes(snapshot.retrievedOn));
+        if (!item.directions.length) assert.equal(route.name, `Jeepney route ${route.code}`);
+        else assert.ok(route.name.includes(item.directions[0].stops[0]));
+      }
+      assert.equal(await getPrisma().publishedBoarding.count(), before);
+      if (missing.length) {
+        const revised = { name: "Edited", source: "Local check", active: true, verifiedOn: new Date("2025-01-01") };
+        await owner.route.update({ where: { code: missing[0] }, data: revised });
+      }
+      const readAll = () => owner.route.findMany({ where: { code: { in: codes } }, orderBy: { code: "asc" } });
+      const saved = await readAll();
+      assert.deepEqual(await (await inventory(cookie, bulk)).json(), { created: 0, skipped: codes.length });
+      assert.deepEqual(await readAll(), saved);
+    } finally {
+      await owner.route.deleteMany({ where });
+    }
+  });
 
   const verified = { active: true, verifiedOn: new Date("2025-01-01") };
   await owner.route.update({ where: { code }, data: verified });
@@ -232,6 +283,8 @@ test("only provisioned administrators can maintain the inventory", async (t) => 
 
   await owner.user.update({ where: { email }, data: { isAdmin: false } });
   assert.throws(provision);
+  assert.equal((await inventory(cookie, bulk)).status, 403);
+  assert.equal((await listing("21D")).status, 403);
   assert.equal((await review(code)).status, 403);
   assert.equal((await inventory(cookie, change(draftReview, "publish", "all"))).status, 403);
   assert.equal((await load(id)).status, 403);

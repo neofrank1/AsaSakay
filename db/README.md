@@ -156,8 +156,10 @@ project whose data you want to keep.
 of the [public jeepney directory](https://www.jtransit.app/routes).
 Refresh it with `node db/inventory/collect.mjs`. The collector reads
 public route pages sequentially and validates stop counts. An empty
-directions list means the page exposed no ordered stop list. Keep the
-snapshot outside public search results.
+directions list means the page exposed no ordered stop list. The [dashboard import](../README.md#import-jtransit-drafts)
+uses this saved snapshot to create missing inactive route records.
+Unverified stop names remain in the snapshot, outside public results.
+Refresh the listing file and rebuild the app to use a new snapshot in production.
 
 Route data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 via JTransit. The inventory is available under the

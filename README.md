@@ -92,6 +92,24 @@ details removes the route from public search and clears its verification.
 Deactivation hides the route while retaining its history. Use **Review** on a saved direction or the
 [reviewed import process](db/README.md#route-review) to publish verified data.
 
+### Import JTransit drafts
+
+Choose **Import JTransit** in the admin dashboard to preview the saved
+[route listings](db/inventory/jtransit.json). Confirm the number of new
+drafts to add. The import uses the entire snapshot, even if the dashboard
+search is filtered. Existing codes keep their names, sources, verification
+and publication settings. Repeating an import skips those records.
+
+The December 19 snapshot contains 64 codes. Working names use the first
+and last outbound entries when available. Codes 22I and 23 have no stop
+lists, so they use code-based names. Expand a route and choose **JTransit
+reference** to see the original order, including repeated entries.
+
+Keep these leads private until reviewed. Importing creates no paths or
+boarding points. Confirm route names, both directions and boarding sides
+locally before using **Review**. See [source attribution and the separate
+reviewed import](db/README.md#route-review).
+
 ### Edit a direction
 
 1. Expand a route and choose **Add direction** or **Edit map**. Enter the

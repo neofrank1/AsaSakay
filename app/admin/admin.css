@@ -201,3 +201,18 @@ button.edit-pin { cursor: grab; touch-action: none; z-index: 1; }
   font-weight: 600;
 }
 .review-stop .public, .review .review-message { color: var(--sea); background: var(--tint); }
+
+.import-summary, .inventory .import-receipt {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--tint);
+  color: var(--sea);
+  font-size: 14px;
+  font-weight: 560;
+}
+.import-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.import-summary strong { display: block; font-size: 24px; }
+.reference-list { border-top: 1px solid var(--edge); font-size: 14px; }
+.reference-list summary { padding: 12px 0; cursor: pointer; font-weight: 650; }
+.reference-list li { margin-bottom: 7px; color: var(--sub); }
