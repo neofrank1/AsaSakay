@@ -3,12 +3,15 @@
 The December 25, 2026 [OpenStreetMap](https://www.openstreetmap.org/copyright)
 snapshot covers the 24 inventory codes missing from the Lugar.ph import.
 Nine codes have connected paths, six have only street segments for review,
-and nine have no matching reference in the search area. This investigation
-does not change PostGIS or nearby search.
+and nine have no matching reference in the search area. The audit is
+offline. The [draft import](../../db/README.md#openstreetmap-drafts)
+stores the nine connected codes in PostGIS and leaves nearby search unchanged.
 
 ## Preview in admin
 
-Open **Import JTransit** in [admin](http://localhost:3000/admin), then
+For saved drafts, open [admin](http://localhost:3000/admin), select
+**OpenStreetMap**, expand a code and choose **Edit map**. To inspect the
+original file separately, open **Import JTransit**, then
 **Preview GeoJSON for existing routes**. Choose
 [osm-preview.geojson](../../db/inventory/osm-preview.geojson) and select a
 direction. Start with **20A** for the Mandaue pilot. Each row below links
@@ -43,9 +46,10 @@ Check the latter against the Tamiya service. Compare MI-04A variants and
 22D endpoints with the operator before assuming the same code identifies
 the same service. Review 04H and MI-03A independently for any return trip.
 
-All boarding sides are blank. Check the path, signboard, boarding permission
-and street side locally. Remove unsuitable pins and fill in missing details
-before saving a draft. Saved drafts still require separate verification.
+The preview leaves boarding sides blank. Saved drafts mark them as
+“Boarding side unconfirmed”. Check the path, signboard, boarding permission
+and street side locally. Remove unsuitable pins, replace the OSM direction
+label and complete missing details before verification.
 
 ## Incomplete geometry
 

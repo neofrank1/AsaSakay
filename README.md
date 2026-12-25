@@ -136,6 +136,15 @@ label, set the signboard destination and add confirmed stops with boarding
 sides. Review the return trip independently. See the
 [Lugar.ph import instructions](db/README.md#lugarph-path-drafts) for coverage and sources.
 
+### Edit OpenStreetMap drafts
+
+In [admin](http://localhost:3000/admin), select **OpenStreetMap**, expand
+**20A** and choose **Edit map** for the trip toward Pacific Mall or Ayala
+Center. Use **Draw path** to adjust the line or **Add stops** to move pins.
+**Save draft** keeps incomplete work private. Replace the OSM label, confirm
+the signboard destination and enter a verified street side for every
+boarding point before review. See [import instructions](db/README.md#openstreetmap-drafts).
+
 ### Preview a route file
 
 After importing the route codes, open **Import JTransit** and choose a

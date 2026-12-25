@@ -1,16 +1,22 @@
 export type Coordinate = [longitude: number, latitude: number];
 
-export const lugarDestination = "Destination unconfirmed";
+export const unconfirmedDestination = "Destination unconfirmed";
+export const unconfirmedSide = "Boarding side unconfirmed";
 
 export function lugarDirectionId(code: string) {
   return `lugar-cebu:${code}`;
 }
 
-export function needsLugarReviewDetails(code: string, direction: {
+export function isOsmDirection(id: string | null | undefined) {
+  return !!id && /^osm:relation:\d+$/.test(id);
+}
+
+export function needsReviewDetails(code: string, direction: {
   id: string | null; label: string; destination: string;
-}, stopCount: number) {
-  return direction.id === lugarDirectionId(code) &&
-    (!stopCount || direction.label.startsWith("Lugar.ph ·") || direction.destination === lugarDestination);
+}, sides: string[]) {
+  return !sides.length || sides.includes(unconfirmedSide) || direction.destination === unconfirmedDestination ||
+    (direction.id === lugarDirectionId(code) && direction.label.startsWith("Lugar.ph ·")) ||
+    (isOsmDirection(direction.id) && /^OSM \d+\b/.test(direction.label));
 }
 
 export type EditorStop = {
@@ -56,7 +62,8 @@ export function validateDirection(value: unknown): string | null {
   if (vertices.some(([x, y], i) => i > 0 && vertices[i - 1][0] === x && vertices[i - 1][1] === y)) {
     return "Move or remove adjacent path points at the same location.";
   }
-  if (!Array.isArray(stops) || (!stops.length && id !== lugarDirectionId(code)) || stops.length > 300) {
+  const imported = id === lugarDirectionId(code) || isOsmDirection(id);
+  if (!Array.isArray(stops) || (!stops.length && !imported) || stops.length > 300) {
     return "Add between 1 and 300 boarding points.";
   }
   const ids = new Set<string>();

@@ -3,7 +3,7 @@ import { ArrowDown, ArrowLeft, ArrowUp, Eye, MapPin, Route, Save, Trash2 } from 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { InventoryRoute } from "@/lib/server/admin-routes";
-import { lugarDirectionId, needsLugarReviewDetails, validateDirection } from "@/lib/direction";
+import { isOsmDirection, lugarDirectionId, needsReviewDetails, validateDirection } from "@/lib/direction";
 import type { Coordinate, DirectionDraft, EditorStop } from "@/lib/direction";
 import { DirectionMap } from "./direction-map";
 import type { Mode } from "./direction-map";
@@ -60,6 +60,7 @@ function Editor({ initial, reference, onClose }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const { vertices, stops } = draft;
+  const needsDetails = needsReviewDetails(draft.code, draft, stops.map((stop) => stop.side));
 
   function update(change: Partial<DirectionDraft>) {
     setDraft({ ...draft, ...change });
@@ -180,9 +181,17 @@ function Editor({ initial, reference, onClose }: {
             {draft.id === lugarDirectionId(draft.code) && <div>
               <p>Path from <a className="underline" href="https://github.com/lugarph/lugar-ph-routes"
                 target="_blank" rel="noreferrer">Lugar.ph</a> · © OpenStreetMap contributors · ODbL 1.0</p>
-              {needsLugarReviewDetails(draft.code, draft, stops.length) && <p className="warning">
+              {needsDetails && <p className="warning">
                 This path may include a return trip. You can save path edits now. Before review, check travel order,
                 replace the direction label and destination, and add confirmed boarding points.
+              </p>}
+            </div>}
+            {isOsmDirection(draft.id) && <div>
+              <p>Path from <a className="underline" href={`https://www.openstreetmap.org/relation/${draft.id?.split(":")[2]}`}
+                target="_blank" rel="noreferrer">OpenStreetMap</a> · © OpenStreetMap contributors · ODbL 1.0</p>
+              {needsDetails && <p className="warning">
+                These pins are candidate stops. You can save edits now. Before review, replace the OSM label,
+                confirm the destination, and check each boarding location and street side.
               </p>}
             </div>}
             {reference && <p className="warning">Unverified {names ? "JTransit listing" : "GeoJSON preview"}.

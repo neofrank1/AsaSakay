@@ -199,5 +199,7 @@ or historical service. Local verification still applies before publication.
 - [x] [Check coverage](OSM-COVERAGE.md) by route code, variant and direction.
 - [x] Prepare unverified admin previews for 18 connected paths across nine
   codes. Preserve incomplete geometry separately for six more codes.
+- [x] Import the nine connected codes as editable drafts with unverified
+  platform pins. Keep review blocked until missing details are filled in.
 - [ ] Resolve missing and conflicting service details with operators and
-  verify boarding locations before importing or publishing recommendations.
+  verify boarding locations before publishing recommendations.

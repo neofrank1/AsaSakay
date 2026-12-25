@@ -1,5 +1,6 @@
 import "server-only";
 import { getPrisma } from "@/lib/server/db";
+import { needsReviewDetails } from "@/lib/direction";
 
 export async function listRoutes() {
   const db = getPrisma("admin");
@@ -29,6 +30,7 @@ export async function listRoutes() {
     verifiedOn: route.verifiedOn?.toISOString().slice(0, 10) ?? null,
     directions: route.directions.map((direction) => ({
       ...direction, publicStops: counts.get(direction.id) ?? 0,
+      needsDetails: needsReviewDetails(route.code, direction, direction.boardings.map(({ point }) => point.boardingSide)),
     })),
     published: route.directions.reduce((sum, direction) => sum + (counts.get(direction.id) ?? 0), 0),
   }));

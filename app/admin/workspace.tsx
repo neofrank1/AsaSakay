@@ -7,7 +7,7 @@ import type { FormEvent } from "react";
 import { JTransitImport, JTransitReference } from "./jtransit";
 import type { MapReference } from "./jtransit";
 import type { DirectionDraft } from "@/lib/direction";
-import { lugarDirectionId, needsLugarReviewDetails } from "@/lib/direction";
+import { isOsmDirection, lugarDirectionId } from "@/lib/direction";
 import type { catalog } from "@/lib/server/jtransit";
 import { Review } from "./review";
 import { DirectionEditor } from "./direction-editor";
@@ -157,7 +157,7 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
 }) {
   const [receipt, setReceipt] = useState("");
   const [search, setSearch] = useState("");
-  const [lugarOnly, setLugarOnly] = useState(false);
+  const [source, setSource] = useState<"lugar" | "osm" | null>(null);
   const [change, setChange] = useState<Change | null>(null);
   const [editor, setEditor] = useState<{ route: InventoryRoute; id?: string; reference?: MapReference } | null>(null);
   const [previews, setPreviews] = useState<DirectionDraft[]>([]);
@@ -168,7 +168,9 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
   const existing = new Set(routes.map((route) => route.code));
   const lugarRoutes = routes.filter((route) =>
     route.directions.some(({ id }) => id === lugarDirectionId(route.code)));
-  const visible = (lugarOnly ? lugarRoutes : routes).filter((route) =>
+  const osmRoutes = routes.filter((route) => route.directions.some(({ id }) => isOsmDirection(id)));
+  const filtered = source === "lugar" ? lugarRoutes : source === "osm" ? osmRoutes : routes;
+  const visible = filtered.filter((route) =>
     [route.code, route.name, ...route.directions.map((d) => d.destination)].some((value) =>
       value.toLowerCase().includes(search.toLowerCase().trim())));
   const published = routes.filter((route) => route.published > 0).length;
@@ -219,8 +221,12 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
         <div className="directory-bar flex items-center justify-between gap-3 flex-wrap">
           <h2>Routes ({visible.length})</h2>
           {!!lugarRoutes.length && <Button className="admin-button" variant="outline"
-            aria-pressed={lugarOnly} onPress={() => setLugarOnly(!lugarOnly)}>
+            aria-pressed={source === "lugar"} onPress={() => setSource(source === "lugar" ? null : "lugar")}>
             Lugar.ph ({lugarRoutes.length})
+          </Button>}
+          {!!osmRoutes.length && <Button className="admin-button" variant="outline"
+            aria-pressed={source === "osm"} onPress={() => setSource(source === "osm" ? null : "osm")}>
+            OpenStreetMap ({osmRoutes.length})
           </Button>}
           <TextField aria-label="Search routes" value={search} onChange={setSearch}>
             <Search size={17} />
@@ -254,7 +260,7 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
                       {direction.publicStops ? `${direction.publicStops} public` : "Unpublished"}
                     </span>
                     <Button className="admin-button" variant="outline" size="sm"
-                      isDisabled={needsLugarReviewDetails(route.code, direction, direction.boardings.length)}
+                      isDisabled={direction.needsDetails}
                       onPress={() => setReviewId(direction.id)}>
                       <ShieldCheck size={16} /> Review
                     </Button>
@@ -263,8 +269,8 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
                       <MapPin size={16} /> Edit map
                     </Button>
                   </div>
-                  {needsLugarReviewDetails(route.code, direction, direction.boardings.length) &&
-                    <p>Edit the map to confirm the trip, replace the direction label and destination, and add boarding points.</p>}
+                  {direction.needsDetails &&
+                    <p>Edit the map to replace the imported label, confirm the destination and check boarding points and sides.</p>}
                   <ol className="list-decimal pl-5">
                     {direction.boardings.map(({ point }, index) => (
                       <li key={index}>{point.name} · {point.boardingSide}</li>

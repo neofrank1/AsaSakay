@@ -172,6 +172,20 @@ The snapshot records the upstream SHA-256 and source links. Geometry from
 [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and
 the DOTC Cebu archive, is distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
+## OpenStreetMap drafts
+
+Run `npm run db:osm` after importing the JTransit codes. The admin role
+loads only [connected paths](inventory/osm-preview.geojson) into empty,
+inactive and unverified routes. Existing directions are skipped by code.
+All variants, candidate platforms and ordered links are saved in one
+transaction. A conflicting existing platform ID aborts the transaction
+to protect local edits. No migration or live data download is required.
+
+The snapshot adds 18 directions for nine codes, with 339 links to 185
+platforms shared by OSM node ID. All remain unpublished. See the
+[editor instructions](../README.md#edit-openstreetmap-drafts) and
+[coverage report](../specs/v1-0/OSM-COVERAGE.md) for verification gaps.
+
 ## OpenStreetMap coverage check
 
 See [Phase 6B](../specs/v1-0/OSM-COVERAGE.md) for the 24-code audit,

@@ -4,6 +4,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { databaseClient } from "../db/connection.mjs";
 import { importLugar } from "../db/inventory/import-lugar.mjs";
+import { importOsm } from "../db/inventory/import-osm.mjs";
 import snapshot from "../db/inventory/jtransit.json" with { type: "json" };
 import "./setup.mjs";
 
@@ -74,7 +75,7 @@ test("only provisioned administrators can maintain the inventory", async (t) => 
   const listing = (routeCode, auth = cookie) => routes.GET(request(
     `/api/admin/routes?jtransit=${encodeURIComponent(routeCode)}`, auth,
   ));
-  await t.test("JTransit imports only missing drafts and preserves existing records", async () => {
+  await t.test("JTransit imports only missing drafts and preserves existing records", async (t) => {
     assert.equal((await inventory("", bulk)).status, 401);
     assert.equal((await inventory(cookie, bulk, "https://other.example")).status, 403);
     assert.equal((await inventory(cookie, { ...bulk, active: true, routes: [] })).status, 400);
@@ -140,6 +141,45 @@ test("only provisioned administrators can maintain the inventory", async (t) => 
         } finally {
           await owner.routeDirection.deleteMany({ where: { routeCode: where.code } });
         }
+        await t.test("OSM imports editable, unpublished variants and preserves map edits", async () => {
+          const directions = { routeCode: where.code, id: { startsWith: "osm:relation:" } };
+          const points = { id: { startsWith: "osm:node:" } };
+          assert.equal(await owner.boardingPoint.count({ where: points }), 0);
+          const result = await importOsm(db);
+          try {
+            assert.equal(result.created.length, 9);
+            assert.deepEqual([result.paths, result.points, result.links], [18, 185, 339]);
+            const rows = await owner.routeDirection.findMany({ where: directions,
+              include: { boardings: { include: { point: true } } } });
+            assert.equal(rows.length, 18);
+            assert.equal(rows.filter((row) => row.routeCode === "MI-04A").length, 4);
+            assert.ok(rows.every((row) => !row.active && !row.verifiedOn && row.boardings.every((link) =>
+              !link.active && !link.verifiedOn && !link.point.active && !link.point.verifiedOn)));
+            const readDraft = async (id) => (await routes.GET(request(
+              `/api/admin/routes?directionId=${encodeURIComponent(id)}&review=1`, cookie,
+            ))).json();
+            for (const id of ["osm:relation:3171851", "osm:relation:3207109"]) {
+              const { draft } = await readDraft(id);
+              assert.equal(draft.stops.length, draft.code === "20A" ? 18 : 0);
+              const edit = { ...draft, vertices: draft.vertices.slice(1), label: "Outbound", destination: "Test" };
+              assert.equal((await inventory(cookie, { action: "saveDirection", draft: edit })).status, 200);
+              assert.equal((await importOsm(db)).paths, 0);
+              const saved = await readDraft(id);
+              assert.deepEqual(saved.draft.vertices, edit.vertices);
+              for (const operation of ["verify", "publish"]) {
+                assert.equal((await inventory(cookie, {
+                  action: "review", id, version: saved.version, operation, target: "all",
+                  source: "Test", verifiedOn: "2025-01-01",
+                })).status, 409);
+              }
+            }
+            assert.equal(await getPrisma().publishedBoarding.count(), before);
+          } finally {
+            await owner.routeBoardingPoint.deleteMany({ where: { direction: directions } });
+            await owner.routeDirection.deleteMany({ where: directions });
+            await owner.boardingPoint.deleteMany({ where: points });
+          }
+        });
       }
       if (missing.length) {
         const revised = { name: "Edited", source: "Local check", active: true, verifiedOn: new Date("2025-01-01") };

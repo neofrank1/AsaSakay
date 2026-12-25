@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { databaseClient } from "../connection.mjs";
-import { coordinate, lugarDestination, lugarDirectionId, validateDirection } from "../../lib/direction.ts";
+import { coordinate, unconfirmedDestination, lugarDirectionId, validateDirection } from "../../lib/direction.ts";
 import inventory from "./jtransit.json" with { type: "json" };
 
 const snapshot = new URL("lugar-cebu.geojson", import.meta.url);
@@ -33,7 +33,7 @@ export function lugarDrafts(collection) {
     }
     const label = `Lugar.ph · ${statuses.get(status)}`;
     const source = `${label} · ${name} · ${url} · © OpenStreetMap contributors, ODbL 1.0`;
-    const draft = { code, label, source, destination: lugarDestination, vertices, stops: [], id: lugarDirectionId(code) };
+    const draft = { code, label, source, destination: unconfirmedDestination, vertices, stops: [], id: lugarDirectionId(code) };
     const error = validateDirection({ ...draft, revision: "0" });
     if (error) throw new Error(`${code}: ${error}`);
     drafts.set(code, draft);
