@@ -53,38 +53,42 @@ export function osmDrafts(collection) {
 
 export async function importOsm(db) {
   const drafts = osmDrafts(JSON.parse(await readFile(snapshot, "utf8")));
+  return db.$transaction((tx) => insertOsmDrafts(tx, drafts), {
+    isolationLevel: "Serializable", timeout: 30000,
+  });
+}
+
+export async function insertOsmDrafts(tx, drafts) {
   const codes = [...new Set(drafts.map(({ code }) => code))];
-  return db.$transaction(async (tx) => {
-    // Decide eligibility once per route so all variants are inserted together.
-    const routes = await tx.route.findMany({
-      where: { code: { in: codes }, active: false, verifiedOn: null, directions: { none: {} } },
-      select: { code: true },
-    });
-    const created = routes.map(({ code }) => code);
-    const paths = drafts.filter(({ code }) => created.includes(code));
-    const points = new Map(paths.flatMap(({ stops }) => stops.map((stop) => [stop.id, stop])));
-    // Never silently reuse an existing point that an administrator may have changed.
-    for (const { id, name, side, point: [lng, lat], source } of points.values()) {
-      await tx.$executeRaw`
-        INSERT INTO boarding_points (id, name, boarding_side, location, source)
-        VALUES (${id}, ${name}, ${side}, ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography, ${source})
-      `;
-    }
-    const links = [];
-    for (const { code, id, label, destination, source, vertices, stops } of paths) {
-      const path = JSON.stringify({ type: "LineString", coordinates: vertices });
-      await tx.$executeRaw`
-        INSERT INTO route_directions (id, route_code, label, destination, path, source)
-        VALUES (${id}, ${code}, ${label}, ${destination}, ST_GeomFromGeoJSON(${path}::text), ${source})
-      `;
-      stops.forEach((stop, index) => links.push({ directionId: id, pointId: stop.id, sequence: index + 1, source }));
-    }
-    if (links.length) await tx.routeBoardingPoint.createMany({ data: links });
-    return {
-      created, skipped: codes.filter((code) => !created.includes(code)),
-      paths: paths.length, points: points.size, links: links.length,
-    };
-  }, { isolationLevel: "Serializable", timeout: 30000 });
+  // Decide eligibility once per route so all variants are inserted together.
+  const routes = await tx.route.findMany({
+    where: { code: { in: codes }, active: false, verifiedOn: null, directions: { none: {} } },
+    select: { code: true },
+  });
+  const created = routes.map(({ code }) => code);
+  const paths = drafts.filter(({ code }) => created.includes(code));
+  const points = new Map(paths.flatMap(({ stops }) => stops.map((stop) => [stop.id, stop])));
+  // Never silently reuse an existing point that an administrator may have changed.
+  for (const { id, name, side, point: [lng, lat], source } of points.values()) {
+    await tx.$executeRaw`
+      INSERT INTO boarding_points (id, name, boarding_side, location, source)
+      VALUES (${id}, ${name}, ${side}, ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography, ${source})
+    `;
+  }
+  const links = [];
+  for (const { code, id, label, destination, source, vertices, stops } of paths) {
+    const path = JSON.stringify({ type: "LineString", coordinates: vertices });
+    await tx.$executeRaw`
+      INSERT INTO route_directions (id, route_code, label, destination, path, source)
+      VALUES (${id}, ${code}, ${label}, ${destination}, ST_GeomFromGeoJSON(${path}::text), ${source})
+    `;
+    stops.forEach((stop, index) => links.push({ directionId: id, pointId: stop.id, sequence: index + 1, source }));
+  }
+  if (links.length) await tx.routeBoardingPoint.createMany({ data: links });
+  return {
+    created, skipped: codes.filter((code) => !created.includes(code)),
+    paths: paths.length, points: points.size, links: links.length,
+  };
 }
 
 if (import.meta.main) {

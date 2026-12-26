@@ -4,7 +4,7 @@ import { Button, Label, ListBox, Select, Spinner, ToggleButton, ToggleButtonGrou
 import { ArrowLeft, ChevronRight, LocateFixed, MapPin, MapPinned, Radius, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import type { NearbyBoarding } from "@/lib/server/routes";
+import type { NearbyBoarding, SearchScope } from "@/lib/server/routes";
 import { groupBoardings } from "@/lib/boarding-options";
 import { RouteMap } from "./route-map";
 import { mandaue } from "./use-base-map";
@@ -21,7 +21,9 @@ function resultId(option: NearbyBoarding) {
   return JSON.stringify([option.directionId, option.pointId]);
 }
 
-export function Finder({ preview = false }: { preview?: boolean }) {
+export function Finder({ scope }: { scope: SearchScope }) {
+  const preview = scope === "preview";
+  const testing = scope !== "public";
   const [origin, setOrigin] = useState<Start | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -99,7 +101,7 @@ export function Finder({ preview = false }: { preview?: boolean }) {
   const wider = radii.find((meters) => meters > radius);
   return (
     <main className={`finder${choosing ? " choosing" : ""}`}>
-      <RouteMap origin={origin} radius={radius} selected={selected} choosing={choosing} preview={preview}
+      <RouteMap origin={origin} radius={radius} selected={selected} choosing={choosing} scope={scope}
         onPin={(point) => newSearch({ ...point, source: "Pin" }, radius)}
         onCancel={() => setChoosing(false)} />
       {!choosing && (
@@ -120,7 +122,7 @@ export function Finder({ preview = false }: { preview?: boolean }) {
             ) : (
               <>
                 <h1>{preview ? "Test recommendations" : "Find a jeepney"}</h1>
-                <p className="intro">{preview
+                <p className="intro">{testing
                   ? "Drop a pin to test unverified stops, or try a sample pin near Guizo."
                   : "Set your starting point to see nearby routes and where to board."}</p>
                 <div className="actions grid gap-2.5">
@@ -131,7 +133,7 @@ export function Finder({ preview = false }: { preview?: boolean }) {
                   <Button className="secondary" variant="outline" onPress={choose}>
                     <MapPin size={20} /> Choose on map
                   </Button>
-                  {preview && <Button variant="ghost" onPress={() =>
+                  {testing && <Button variant="ghost" onPress={() =>
                     newSearch({ longitude: mandaue[0], latitude: mandaue[1], source: "Pin" }, radius)}>
                     <MapPinned size={18} /> Use Guizo test pin
                   </Button>}
@@ -165,8 +167,8 @@ export function Finder({ preview = false }: { preview?: boolean }) {
                 ) : !options.length ? (
                   <div role="status">
                     <MapPinned size={29} className="mx-auto mb-2" />
-                    <h2>No {preview ? "test" : "verified"} stops within {distance(radius)}</h2>
-                    <p>{preview ? "Only directions with saved boarding points can appear here."
+                    <h2>No {testing ? "test" : "verified"} stops within {distance(radius)}</h2>
+                    <p>{testing ? "Only directions with saved boarding points can appear here."
                       : "Coverage is limited to verified boarding points in the Mandaue pilot."}</p>
                     {wider && <Button className="primary" onPress={() => newSearch(origin, wider)}>
                       Widen to {distance(wider)}

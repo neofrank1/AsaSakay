@@ -27,7 +27,7 @@ async function Preview() {
           <ArrowLeft size={16} /> Admin
         </Link>
       </header>
-      <Finder preview />
+      <Finder scope="preview" />
     </>
   );
 }

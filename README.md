@@ -161,6 +161,31 @@ File imports never apply verification or publication flags.
 Map editing requires WebGL. The local overview has limited detail, so
 confirm street positions with a reliable source before publication.
 
+### Test the homepage without signing in
+
+Use a separate `asasakay_demo` database for the [local homepage](http://localhost:3000/).
+Leave `DB_NAME` in `.env` unchanged. With Compose running, prepare the
+test copy once from the repository root.
+
+```sh
+docker compose exec -T db sh -c 'createdb -U "$POSTGRES_USER" -T template0 asasakay_demo'
+DB_NAME=asasakay_demo npm run db:migrate
+DB_NAME=asasakay_demo npm run db:demo
+```
+
+The seed copies only trips with stops from the saved OpenStreetMap file.
+It refuses a nonempty inventory. The isolated copy uses active flags and
+a synthetic date of 2000-01-01 to exercise the normal publication view.
+These records provide no evidence of service or boarding permission.
+
+Run `LOCAL_ROUTE_DEMO=true docker compose up -d --no-deps app` to enable
+the demo. Open the homepage, check for the unverified-data banner and
+choose **Use Guizo test pin** or **Choose on map**. Select a result to
+see the path. The admin inventory stays on its original database.
+
+Run `docker compose up -d --no-deps app` without the flag to return to
+regular results. Production builds and the phone preview ignore the flag.
+
 ### Test draft recommendations locally
 
 Start the development app with Docker Compose or `npm run dev`. Sign in at

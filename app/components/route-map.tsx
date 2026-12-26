@@ -4,13 +4,13 @@ import { Button, Spinner } from "@heroui/react";
 import { Crosshair, MapPin, MapPinOff, Minus, MousePointerClick, Plus } from "lucide-react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useState } from "react";
-import type { NearbyBoarding } from "@/lib/server/routes";
+import type { NearbyBoarding, SearchScope } from "@/lib/server/routes";
 import { mandaue, useBaseMap } from "./use-base-map";
 import type { LoadedMap } from "./use-base-map";
 import type { Origin } from "./finder";
 
 type Props = {
-  preview: boolean;
+  scope: SearchScope;
   origin: Origin | null;
   radius: number;
   selected?: NearbyBoarding;
@@ -37,8 +37,8 @@ function marker({ map, lib }: LoadedMap, point: Origin, text: string, kind: stri
   return new lib.Marker({ element }).setLngLat(coordinates(point)).addTo(map);
 }
 
-function Direction({ view, origin, selected, preview }: {
-  view: LoadedMap; origin: Origin; selected: NearbyBoarding; preview: boolean;
+function Direction({ view, origin, selected, scope }: {
+  view: LoadedMap; origin: Origin; selected: NearbyBoarding; scope: SearchScope;
 }) {
   const [status, setStatus] = useState<"loading" | "failed" | "ready">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -46,13 +46,13 @@ function Direction({ view, origin, selected, preview }: {
     const { map, lib } = view;
     map.resize();
     const controller = new AbortController();
-    const stop = marker(view, selected, `${selected.routeCode} · ${preview ? "Test stop" : "Board at"} ${selected.pointName}`, "stop");
+    const stop = marker(view, selected, `${selected.routeCode} · ${scope !== "public" ? "Test stop" : "Board at"} ${selected.pointName}`, "stop");
     const bounds = new lib.LngLatBounds().extend(coordinates(origin)).extend(coordinates(selected));
     map.fitBounds(bounds, { padding: padding(map), maxZoom: 16, duration: 0 });
     async function draw() {
       try {
         const id = encodeURIComponent(selected.directionId);
-        const response = await fetch(preview ? `/api/admin/preview?directionId=${id}` : `/api/directions/${id}`, {
+        const response = await fetch(scope === "preview" ? `/api/admin/preview?directionId=${id}` : `/api/directions/${id}`, {
           signal: controller.signal, cache: "no-store",
         });
         if (!response.ok) throw new Error();
@@ -81,7 +81,7 @@ function Direction({ view, origin, selected, preview }: {
       if (map.getLayer("outline")) map.removeLayer("outline");
       if (map.getSource("direction")) map.removeSource("direction");
     };
-  }, [view, origin, selected, attempt, preview]);
+  }, [view, origin, selected, attempt, scope]);
 
   return (
     <div className="map-message" role="status">
@@ -102,7 +102,7 @@ type MapViewProps = Props & {
   retry: () => void;
 };
 
-function MapView({ origin, radius, selected, choosing, onPin, onCancel, offline, fallback, retry, preview }: MapViewProps) {
+function MapView({ origin, radius, selected, choosing, onPin, onCancel, offline, fallback, retry, scope }: MapViewProps) {
   const { container, view, error } = useBaseMap(offline, fallback, ([longitude, latitude]) => {
     if (choosing || !origin) onPin({ latitude, longitude });
   });
@@ -214,7 +214,7 @@ function MapView({ origin, radius, selected, choosing, onPin, onCancel, offline,
       ) : null}
       {view && origin && selected && !choosing && (
         <Direction key={JSON.stringify([selected.directionId, selected.pointId])}
-          view={view} origin={origin} selected={selected} preview={preview} />
+          view={view} origin={origin} selected={selected} scope={scope} />
       )}
     </>
   );

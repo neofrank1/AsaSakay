@@ -54,6 +54,7 @@ services:
       - "127.0.0.1:3000:3000"
     environment:
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      LOCAL_ROUTE_DEMO: ${LOCAL_ROUTE_DEMO:-false}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
       ADMIN_DATABASE_URL: "postgresql://asasakay_admin:${DB_ADMIN_PASSWORD}@db:5432/${DB_NAME}"
       DATABASE_URL: "postgresql://asasakay_app:${DB_APP_PASSWORD}@db:5432/${DB_NAME}"

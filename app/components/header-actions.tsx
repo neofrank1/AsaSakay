@@ -11,7 +11,7 @@ function toggleTheme() {
   root.dataset.theme = dark ? "light" : "dark";
 }
 
-export function HeaderActions({ directory = false }: { directory?: boolean }) {
+export function HeaderActions({ directory = false, demo = false }: { directory?: boolean; demo?: boolean }) {
   return (
     <div className="ml-auto flex items-center gap-2">
       <Link className="route-nav flex items-center gap-1.5" href={directory ? "/" : "/routes"} prefetch={false}>
@@ -29,10 +29,11 @@ export function HeaderActions({ directory = false }: { directory?: boolean }) {
               <Modal.Body>
                 <ol className="list-decimal pl-5 space-y-3">
                   <li>Share your current location or choose a starting point on the map.</li>
-                  <li>Pick a search radius. Distances are straight lines to verified boarding points, so walking may take longer.</li>
+                  <li>Pick a search radius. Distances are straight lines to boarding points, so walking may take longer.</li>
                   <li>Filter by destination or select any result to see the boarding side and full route in that direction.</li>
                 </ol>
-                <p>Nearby search covers verified boarding points in Mandaue City. Browse Routes for unverified listings across Cebu.</p>
+                <p>{demo ? "This local test uses unverified stops. Do not rely on these results for travel."
+                  : "Nearby search covers verified boarding points in Mandaue City. Browse Routes for unverified listings across Cebu."}</p>
               </Modal.Body>
             </Modal.Dialog>
           </Modal.Container>

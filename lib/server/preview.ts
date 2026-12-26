@@ -8,3 +8,7 @@ export function localPreviewEnabled(headers: Headers) {
     headers.get("host") === local.host &&
     (!headers.has("origin") || headers.get("origin") === local.origin);
 }
+
+export function homepageScope(headers: Headers) {
+  return process.env.LOCAL_ROUTE_DEMO === "true" && localPreviewEnabled(headers) ? "demo" : "public";
+}

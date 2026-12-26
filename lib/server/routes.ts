@@ -30,12 +30,12 @@ type DirectionPath = Direction & {
   geometry: { type: "LineString"; coordinates: [number, number][] };
 };
 
-export type SearchScope = "public" | "preview";
+export type SearchScope = "public" | "demo" | "preview";
 
 // Only the local admin preview can include drafts. Keep deliberately paused
 // records (verified but inactive) out of both the list and the map.
 function inventory(scope: SearchScope) {
-  if (scope !== "preview") return { db: getPrisma(), rows: Prisma.sql`published_boardings` };
+  if (scope !== "preview") return { db: getPrisma(scope), rows: Prisma.sql`published_boardings` };
   return {
     db: getPrisma("admin"),
     rows: Prisma.sql`(

@@ -7,6 +7,29 @@ import fixture from "../db/tests/synthetic.json" with { type: "json" };
 const { POST } = await import("../app/api/routes/nearby/route.ts");
 const { GET } = await import("../app/api/directions/[id]/route.ts");
 const { getPrisma } = await import("../lib/server/db.ts");
+const { homepageScope } = await import("../lib/server/preview.ts");
+
+test("the homepage demo requires local development, a matching host and explicit opt-in", (t) => {
+  const saved = { NODE_ENV: process.env.NODE_ENV, LOCAL_ROUTE_DEMO: process.env.LOCAL_ROUTE_DEMO };
+  t.after(() => {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  const local = new Headers({ host: "localhost:3000" });
+  process.env.NODE_ENV = "development";
+  delete process.env.LOCAL_ROUTE_DEMO;
+  assert.equal(homepageScope(local), "public");
+  assert.throws(() => getPrisma("demo"), /disabled/);
+  process.env.LOCAL_ROUTE_DEMO = "true";
+  assert.equal(homepageScope(local), "demo");
+  assert.equal(homepageScope(new Headers({ host: "example.test" })), "public");
+  assert.equal(homepageScope(new Headers({ host: "localhost:3000", origin: "https://example.test" })), "public");
+  process.env.NODE_ENV = "production";
+  assert.equal(homepageScope(local), "public");
+  assert.throws(() => getPrisma("demo"), /disabled/);
+});
 
 async function search(input, status = 200) {
   const response = await POST(new Request("http://localhost/api/routes/nearby", {
