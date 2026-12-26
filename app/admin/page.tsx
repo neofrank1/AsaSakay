@@ -7,6 +7,7 @@ import { Map } from "lucide-react";
 import { catalog } from "@/lib/server/jtransit";
 import { listRoutes } from "@/lib/server/admin-routes";
 import { adminAccess } from "@/lib/server/auth";
+import { localPreviewEnabled } from "@/lib/server/preview";
 import { Dashboard, SignIn, SignOut } from "./workspace";
 import "./admin.css";
 
@@ -40,7 +41,7 @@ async function Workspace() {
       </section>
     );
   }
-  return <Dashboard name={access.name} routes={routes} catalog={catalog} />;
+  return <Dashboard name={access.name} routes={routes} catalog={catalog} preview={localPreviewEnabled(requestHeaders)} />;
 }
 
 export default function AdminPage() {

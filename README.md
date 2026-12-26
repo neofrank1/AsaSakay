@@ -177,6 +177,25 @@ File imports never apply verification or publication flags.
 Map editing requires WebGL. The local overview has limited detail, so
 confirm street positions with a reliable source before publication.
 
+### Test draft recommendations locally
+
+Start the development app with Docker Compose or `npm run dev`. Sign in at
+[admin](http://localhost:3000/admin) and select
+[Test recommendations](http://localhost:3000/admin/preview). Choose **Use
+Guizo test pin** to try the default 300 m search, or **Choose on map** to
+drop your own pin. Select a result to see the boarding point and direction
+path. Change the radius or destination to narrow the results.
+
+This private view includes unverified stops. A direction needs a saved
+boarding point inside the radius. A nearby path alone will not match.
+Verified but inactive records stay hidden. Leaving the preview returns
+you to the usual rules. No verification or publication status changes.
+
+Use the same localhost or loopback origin as `BETTER_AUTH_URL`. Both the
+page and its API require a local development server and an admin session.
+The public finder, production build and HTTPS phone preview keep their
+verified-only search.
+
 ### Review and publish
 
 1. Choose **Review** next to a direction. Check its path, destination, stop

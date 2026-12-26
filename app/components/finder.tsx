@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { NearbyBoarding } from "@/lib/server/routes";
 import { RouteMap } from "./route-map";
+import { mandaue } from "./use-base-map";
 
 export type Origin = { latitude: number; longitude: number };
 type Start = Origin & { source: "GPS" | "Pin" };
@@ -19,7 +20,7 @@ function resultId(option: NearbyBoarding) {
   return JSON.stringify([option.directionId, option.pointId]);
 }
 
-export function Finder() {
+export function Finder({ preview = false }: { preview?: boolean }) {
   const [origin, setOrigin] = useState<Start | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -42,7 +43,7 @@ export function Finder() {
     const { latitude, longitude } = origin;
     async function search() {
       try {
-        const response = await fetch("/api/routes/nearby", {
+        const response = await fetch(preview ? "/api/admin/preview" : "/api/routes/nearby", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ latitude, longitude, radius }),
           cache: "no-store", signal: controller.signal,
@@ -56,7 +57,7 @@ export function Finder() {
     }
     search();
     return () => controller.abort();
-  }, [origin, radius, attempt]);
+  }, [origin, radius, attempt, preview]);
 
   function newSearch(start: Start | null, meters: number) {
     locationRequest.current++;
@@ -97,7 +98,7 @@ export function Finder() {
   const wider = radii.find((meters) => meters > radius);
   return (
     <main className={`finder${choosing ? " choosing" : ""}`}>
-      <RouteMap origin={origin} radius={radius} selected={selected} choosing={choosing}
+      <RouteMap origin={origin} radius={radius} selected={selected} choosing={choosing} preview={preview}
         onPin={(point) => newSearch({ ...point, source: "Pin" }, radius)}
         onCancel={() => setChoosing(false)} />
       {!choosing && (
@@ -109,7 +110,7 @@ export function Finder() {
                 <Button className="back" variant="ghost" onPress={() => newSearch(null, radius)}>
                   <ArrowLeft size={17} /> Change starting point
                 </Button>
-                <h1>Nearby jeepneys</h1>
+                <h1>{preview ? "Nearby test results" : "Nearby jeepneys"}</h1>
                 <Button variant="ghost" className="origin" onPress={choose}>
                   <MapPin size={17} /> {origin.source === "GPS" ? "My location" : "Dropped pin"}
                   <span>Move pin</span>
@@ -117,8 +118,10 @@ export function Finder() {
               </>
             ) : (
               <>
-                <h1>Find a jeepney</h1>
-                <p className="intro">Set your starting point to see nearby routes and where to board.</p>
+                <h1>{preview ? "Test recommendations" : "Find a jeepney"}</h1>
+                <p className="intro">{preview
+                  ? "Drop a pin to test unverified stops, or try a sample pin near Guizo."
+                  : "Set your starting point to see nearby routes and where to board."}</p>
                 <div className="actions grid gap-2.5">
                   <Button className="primary" onPress={locate} isDisabled={locating}>
                     {locating ? <><Spinner size="sm" /> Finding your location…</> :
@@ -127,6 +130,10 @@ export function Finder() {
                   <Button className="secondary" variant="outline" onPress={choose}>
                     <MapPin size={20} /> Choose on map
                   </Button>
+                  {preview && <Button variant="ghost" onPress={() =>
+                    newSearch({ longitude: mandaue[0], latitude: mandaue[1], source: "Pin" }, radius)}>
+                    <MapPinned size={18} /> Use Guizo test pin
+                  </Button>}
                 </div>
                 {warning && <p className="warning" role="alert">{warning}</p>}
               </>
@@ -157,14 +164,15 @@ export function Finder() {
                 ) : !options.length ? (
                   <div role="status">
                     <MapPinned size={29} className="mx-auto mb-2" />
-                    <h2>No verified stops within {distance(radius)}</h2>
-                    <p>Coverage is limited to verified boarding points in the Mandaue pilot.</p>
+                    <h2>No {preview ? "test" : "verified"} stops within {distance(radius)}</h2>
+                    <p>{preview ? "Only directions with saved boarding points can appear here."
+                      : "Coverage is limited to verified boarding points in the Mandaue pilot."}</p>
                     {wider && <Button className="primary" onPress={() => newSearch(origin, wider)}>
                       Widen to {distance(wider)}
                     </Button>}
                     <Button className="secondary" onPress={choose}>Move starting point</Button>
-                    <Link className="block mt-3 text-sm underline" href="/routes" prefetch={false}>
-                      Browse unverified routes
+                    <Link className="block mt-3 text-sm underline" href={preview ? "/admin" : "/routes"} prefetch={false}>
+                      {preview ? "Edit route inventory" : "Browse unverified routes"}
                     </Link>
                   </div>
                 ) : (

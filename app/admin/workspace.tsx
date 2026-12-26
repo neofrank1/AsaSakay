@@ -3,6 +3,7 @@
 import { Button, Input, Label, Modal, TextField } from "@heroui/react";
 import { ArrowRight, BusFront, ChevronDown, CirclePause, FilePenLine, LogOut, MapPin, Pencil, Plus, Search, ShieldCheck } from "lucide-react";
 import { useState } from "react";
+import Link from "next/link";
 import type { FormEvent } from "react";
 import { JTransitImport, JTransitReference } from "./jtransit";
 import type { MapReference } from "./jtransit";
@@ -152,8 +153,8 @@ function RouteForm({ change, close }: { change: Change; close: () => void }) {
   );
 }
 
-export function Dashboard({ name, routes, catalog: snapshot }: {
-  name: string; routes: InventoryRoute[]; catalog: typeof catalog;
+export function Dashboard({ name, routes, catalog: snapshot, preview }: {
+  name: string; routes: InventoryRoute[]; catalog: typeof catalog; preview: boolean;
 }) {
   const [receipt, setReceipt] = useState("");
   const [search, setSearch] = useState("");
@@ -186,6 +187,9 @@ export function Dashboard({ name, routes, catalog: snapshot }: {
       <div className="flex items-center justify-between gap-3 flex-wrap my-6">
         <div><h1>Route inventory</h1><p>Mandaue City, Cebu</p></div>
         <div className="flex items-center flex-wrap gap-2">
+          {preview && <Link className="route-nav flex items-center gap-1" href="/admin/preview">
+            <MapPin size={16} /> Test recommendations
+          </Link>}
           <JTransitImport snapshot={snapshot} existing={existing} onFile={(drafts) => {
             setSearch("");
             setPreviews(drafts);

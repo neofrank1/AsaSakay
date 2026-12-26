@@ -10,6 +10,8 @@ import "./setup.mjs";
 
 const { POST: authenticate } = await import("../app/api/auth/[...all]/route.ts");
 const routes = await import("../app/api/admin/routes/route.ts");
+const preview = await import("../app/api/admin/preview/route.ts");
+const { GET: publicPath } = await import("../app/api/directions/[id]/route.ts");
 const { POST: nearby } = await import("../app/api/routes/nearby/route.ts");
 const { getPrisma } = await import("../lib/server/db.ts");
 const base = process.env.BETTER_AUTH_URL;
@@ -290,6 +292,55 @@ test("only provisioned administrators can maintain the inventory", async (t) => 
   assert.equal(created.status, 201);
   const { id } = await created.json();
   assert.equal((await save(direction)).status, 409);
+  await t.test("only local development admins can search draft stops and open their paths", async (t) => {
+    const previous = process.env.NODE_ENV;
+    t.after(() => {
+      if (previous === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previous;
+      process.env.BETTER_AUTH_URL = base;
+    });
+    const pin = { latitude: 2, longitude: 1 };
+    const url = "/api/admin/preview";
+    const path = url + "?directionId=" + id;
+    function call(body, auth = cookie, host = new URL(base).host) {
+      const req = request(body ? url : path, auth, body);
+      req.headers.set("host", host);
+      return body ? preview.POST(req) : preview.GET(req);
+    }
+    for (const body of [pin, undefined]) {
+      process.env.NODE_ENV = "production";
+      assert.equal((await call(body)).status, 404);
+      process.env.NODE_ENV = "development";
+      assert.equal((await call(body, cookie, "elsewhere.test")).status, 404);
+      process.env.BETTER_AUTH_URL = "https://elsewhere.test";
+      assert.equal((await call(body)).status, 404);
+      process.env.BETTER_AUTH_URL = base;
+      assert.equal((await call(body, "")).status, 401);
+    }
+    const response = await call(pin);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    const rows = (await response.json()).filter((row) => row.directionId === id);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].pointName, "First");
+    assert.equal(rows[0].distanceMeters, 0);
+    assert.equal((await call({ ...pin, radius: 2001 })).status, 400);
+    const feature = await (await call()).json();
+    assert.equal(feature.id, id);
+    assert.deepEqual(feature.geometry.coordinates, direction.vertices);
+    const results = await nearby(request("/api/routes/nearby", cookie, { ...pin, scope: "preview" }));
+    assert.ok(!(await results.json()).some((row) => row.directionId === id));
+    assert.equal((await publicPath(request("/api/directions/" + id, cookie), {
+      params: Promise.resolve({ id }),
+    })).status, 404);
+    await owner.routeDirection.update({ where: { id }, data: { verifiedOn: verified.verifiedOn } });
+    try {
+      assert.equal((await call()).status, 404);
+      assert.ok(!(await (await call(pin)).json()).some((row) => row.directionId === id));
+    } finally {
+      await owner.routeDirection.update({ where: { id }, data: { verifiedOn: null } });
+    }
+  });
   const saved = await (await load(id)).json();
   assert.deepEqual(saved.vertices, direction.vertices);
   assert.deepEqual(saved.stops.map((stop) => stop.name), ["First", "Second"]);
