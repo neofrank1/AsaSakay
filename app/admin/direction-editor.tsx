@@ -7,12 +7,11 @@ import { isOsmDirection, lugarDirectionId, needsReviewDetails, validateDirection
 import type { Coordinate, DirectionDraft, EditorStop } from "@/lib/direction";
 import { DirectionMap } from "./direction-map";
 import type { Mode } from "./direction-map";
-import type { MapReference } from "./jtransit";
 
-type Props = { route: InventoryRoute; id?: string; reference?: MapReference; onClose: () => void };
+type Props = { route: InventoryRoute; id?: string; reference?: DirectionDraft; onClose: () => void };
 
 export function DirectionEditor({ route, id, reference, onClose }: Props) {
-  const [initial, setInitial] = useState<DirectionDraft | null>(id ? null : reference?.draft ?? {
+  const [initial, setInitial] = useState<DirectionDraft | null>(id ? null : reference ?? {
     code: route.code, source: route.source, id: null, revision: null,
     label: "", destination: "", vertices: [], stops: [],
   });
@@ -48,13 +47,11 @@ const tools = [
 ] as const;
 
 function Editor({ initial, reference, onClose }: {
-  initial: DirectionDraft; reference?: MapReference; onClose: () => void;
+  initial: DirectionDraft; reference?: DirectionDraft; onClose: () => void;
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState(initial);
   const [mode, setMode] = useState<Mode>(initial.id || reference ? "preview" : "path");
-  const [nextName, setNextName] = useState("");
-  const { pin, names } = reference ?? {};
   const [selected, setSelected] = useState(-1);
   const [offline, setOffline] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -79,8 +76,7 @@ function Editor({ initial, reference, onClose }: {
       update({ vertices: next });
       setSelected(index);
     } else if (mode === "stops") {
-      update({ stops: [...stops, { id: null, point, name: nextName, side: "" }] });
-      setNextName("");
+      update({ stops: [...stops, { id: null, point, name: "", side: "" }] });
       setSelected(stops.length);
     }
   }
@@ -147,7 +143,7 @@ function Editor({ initial, reference, onClose }: {
               </Button>
             ))}
           </div>
-          <DirectionMap key={String(offline)} offline={offline} fallback={() => setOffline(true)} pin={pin}
+          <DirectionMap key={String(offline)} offline={offline} fallback={() => setOffline(true)}
             draft={draft} mode={mode} selected={selected} add={add} move={move} select={setSelected} />
           <div className="editor-caption">
             <div className="flex justify-between items-center gap-2 flex-wrap">
@@ -158,17 +154,7 @@ function Editor({ initial, reference, onClose }: {
                   setSelected(-1);
                 }}><Trash2 size={15} /> Remove point {selected + 1}</Button>}
             </div>
-            {pin && <p>Planner pin · {pin.name} ({pin.lat}, {pin.lng}). Boarding location unknown.</p>}
-            {!!names?.length && mode === "preview" && <p>{names.length} listed stops · {names[0]} → {names.at(-1)}</p>}
             {reference && !vertices.length && <p className="warning">No route path supplied. Draw only a confirmed path.</p>}
-            {!!names?.length && mode === "stops" && <label className="block my-2">
-              Name for next pin
-              <select className="block w-full rounded-lg border p-2 mt-1" value={nextName}
-                onChange={(event) => setNextName(event.target.value)}>
-                <option value="">Enter manually</option>
-                {names.map((name, index) => <option key={index} value={name}>{index + 1}. {name}</option>)}
-              </select>
-            </label>}
             <p>{mode === "path" ? "Zoom in for more points. Drag to move a point or select one and tap to insert after it." :
               mode === "stops" ? "Tap to add a boarding point. Drag a numbered pin to adjust its location." :
                 `${draft.label || "Direction"} → ${draft.destination || "Destination"}`}</p>
@@ -194,7 +180,7 @@ function Editor({ initial, reference, onClose }: {
                 confirm the destination, and check each boarding location and street side.
               </p>}
             </div>}
-            {reference && <p className="warning">Unverified {names ? "JTransit listing" : "GeoJSON preview"}.
+            {reference && <p className="warning">Unverified GeoJSON preview.
               Confirm the destination, travel order and boarding sides before review.</p>}
             {([["label", "Direction label", 100], ["destination", "Destination", 160], ["source", "Source", 500]] as const)
               .map(([key, label, limit]) => (

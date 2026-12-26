@@ -45,6 +45,6 @@ test("reject invalid or ambiguous geometry instead of guessing", () => {
   assert.throws(() => read(feature("Point", ["123", 10])), /Check feature/);
   assert.throws(() => read(feature("LineString", [[123, 10]])), /Check the path/);
   assert.throws(() => read(feature("Polygon", [])), /Check feature/);
-  assert.throws(() => read(feature("Point", [123, 10], { code: "unknown" })), /JTransit code/);
+  assert.throws(() => read(feature("Point", [123, 10], { code: "unknown" })), /known route code/);
   assert.throws(() => read(), /FeatureCollection/);
 });

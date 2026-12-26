@@ -62,8 +62,8 @@ local project's pre-migration backup. See [database operations](../../db/README.
 - [x] Add foreign keys, prevent duplicate direction and point pairs, and
   create a GiST index on boarding locations. Track active status, source,
   and verification date for routes, directions, points, and their links.
-- [x] Collect public [JTransit route listings](../../db/inventory/jtransit.json)
-  separately from published routes for local review.
+- [x] Keep the [unverified catalog](../../db/inventory/catalog.mjs) separate
+  from published routes for local review.
 - [ ] Verify the pilot route with local sources. Record the actual path,
   destination, and boarding side for each direction. Never infer the return
   trip by reversing a line. Keep unverified records unpublished.
@@ -185,7 +185,7 @@ and the features deferred in [GOAL.md](../GOAL.md) outside this release.
 
 ## 6A. Import editable Lugar.ph geometry
 
-- [x] Match the 64 inventory codes exactly and [import 40 paths](../../db/README.md#lugarph-path-drafts)
+- [x] Match route codes exactly and [import 40 paths](../../db/README.md#lugarph-path-drafts)
   as private drafts. Preserve route order, attribution and existing edits.
 - [x] Filter Lugar.ph routes in admin, preview each path and save geometry
   changes without inventing stops. Block review until a direction label,

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { databaseClient } from "../db/connection.mjs";
 import { importLugar } from "../db/inventory/import-lugar.mjs";
 import { importOsm } from "../db/inventory/import-osm.mjs";
-import snapshot from "../db/inventory/jtransit.json" with { type: "json" };
+import { routeCatalog } from "../db/inventory/catalog.mjs";
 import "./setup.mjs";
 
 const { POST: authenticate } = await import("../app/api/auth/[...all]/route.ts");
@@ -73,27 +73,16 @@ test("only provisioned administrators can maintain the inventory", async (t) => 
   assert.equal((await read()).active, false);
   assert.equal((await read()).verifiedOn, null);
 
-  const bulk = { action: "importJTransit" };
-  const listing = (routeCode, auth = cookie) => routes.GET(request(
-    `/api/admin/routes?jtransit=${encodeURIComponent(routeCode)}`, auth,
-  ));
-  await t.test("JTransit imports only missing drafts and preserves existing records", async (t) => {
+  const bulk = { action: "importCatalog" };
+  await t.test("Source catalog imports only missing drafts and preserves existing records", async (t) => {
     assert.equal((await inventory("", bulk)).status, 401);
     assert.equal((await inventory(cookie, bulk, "https://other.example")).status, 403);
     assert.equal((await inventory(cookie, { ...bulk, active: true, routes: [] })).status, 400);
-    assert.equal((await listing("21D", "")).status, 401);
-    assert.equal((await listing("unknown")).status, 404);
-    const reference = await listing("21D");
-    assert.equal(reference.headers.get("cache-control"), "private, no-store");
-    const listingData = await reference.json();
-    assert.deepEqual(listingData.plannerPin, { name: "National Hwy & Rizal St", lat: 10.3412012, lng: 123.9479685 });
-    assert.deepEqual(listingData.directions.map((d) => d.stops.length), [59, 57]);
-    const noStops = await (await listing("22I")).json();
-    assert.deepEqual(noStops.directions, []);
-    assert.equal(noStops.plannerPin, null);
-
-    const codes = snapshot.routes.map((item) => item.code);
-    assert.equal(new Set(codes).size, 64);
+    const catalog = routeCatalog();
+    const codes = catalog.map((item) => item.code);
+    assert.equal(codes.length, 49);
+    assert.equal(new Set(codes).size, 49);
+    assert.equal(catalog.flatMap((r) => r.directions.flatMap((d) => d.stops)).length, 339);
     const original = await owner.route.findMany({ where: { code: { in: codes } } });
     const missing = codes.filter((code) => !original.some((route) => route.code === code));
     const where = { code: { in: missing } };
@@ -108,10 +97,9 @@ test("only provisioned administrators can maintain the inventory", async (t) => 
         assert.equal(route.active, false);
         assert.equal(route.verifiedOn, null);
         assert.deepEqual(route.directions, []);
-        const item = snapshot.routes.find((item) => item.code === route.code);
-        assert.ok(route.source.includes(item.source) && route.source.includes(snapshot.retrievedOn));
-        if (!item.directions.length) assert.equal(route.name, `Jeepney route ${route.code}`);
-        else assert.ok(route.name.includes(item.directions[0].stops[0]));
+        const item = catalog.find((item) => item.code === route.code);
+        assert.equal(route.source, item.source);
+        assert.equal(route.name, item.name);
       }
       assert.equal(await getPrisma().publishedBoarding.count(), before);
       // A full import must never seed directions on unrelated, preexisting test records.
@@ -410,7 +398,6 @@ test("only provisioned administrators can maintain the inventory", async (t) => 
   await owner.user.update({ where: { email }, data: { isAdmin: false } });
   assert.throws(provision);
   assert.equal((await inventory(cookie, bulk)).status, 403);
-  assert.equal((await listing("21D")).status, 403);
   assert.equal((await review(code)).status, 403);
   assert.equal((await inventory(cookie, change(draftReview, "publish", "all"))).status, 403);
   assert.equal((await load(id)).status, 403);

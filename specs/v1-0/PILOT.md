@@ -7,21 +7,11 @@ to board in each direction.
 
 ## Reconcile the references
 
-[JTransit](https://www.jtransit.app/routes/21D) lists 59 outbound and 57
-inbound entries. The [Cebu route guide](https://cebujeepneys.weebly.com/21d.html)
-distinguishes odd and even variants. Confirm which signboards, terminals
-and streets are in service before grouping trips under one code.
-
-Use a copy of the [21D worksheet](../../db/inventory/21D-field.csv).
-The first three columns come from the [December 19 inventory](../../db/inventory/jtransit.json).
-The order includes repeated intersections. Treat them as search references
-only. Route data © OpenStreetMap contributors via JTransit, licensed under
-[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-
-| Listed trip | Starting reference | Mandaue cross-check | End reference |
-| --- | --- | --- | --- |
-| Outbound | P. Burgos St & Urdaneta | #55 A. C. Cortes Ave & Rizal St | National Hwy & Rizal St |
-| Inbound | National Hwy & Rizal St | #12 A. C. Cortes Ave & Rizal St | P. Burgos St & Urdaneta |
+The [odd](https://www.openstreetmap.org/relation/3210109) and
+[even](https://www.openstreetmap.org/relation/3211723) OpenStreetMap
+variants have gaps and no platform lists. Check current signboards,
+terminals and streets independently. Use the blank
+[21D worksheet](../../db/inventory/21D-field.csv) for observations.
 
 ## Collect evidence
 

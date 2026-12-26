@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import "./setup.mjs";
-import { inspect, trace } from "../db/inventory/inspect-osm.mjs";
-import inventory from "../db/inventory/jtransit.json" with { type: "json" };
+import { auditCodes, inspect, trace } from "../db/inventory/inspect-osm.mjs";
 
 const { readRouteFile } = await import("../lib/route-geojson.ts");
 const { validateDirection } = await import("../lib/direction.ts");
@@ -45,7 +44,7 @@ test("preserve platform order, excluding exit-only nodes, stop positions and amb
 
 test("Phase 6B splits the remaining 24 codes into previews, fragments and unmatched codes", async () => {
   const load = async (file) => JSON.parse(await readFile(`db/inventory/${file}.geojson`, "utf8"));
-  const codes = inventory.routes.map((route) => route.code);
+  const codes = auditCodes;
   const lugar = new Set((await load("lugar-cebu")).features.map((f) => f.properties.number));
   const preview = await load("osm-preview");
   const drafts = readRouteFile(preview, codes, "osm-preview.geojson");

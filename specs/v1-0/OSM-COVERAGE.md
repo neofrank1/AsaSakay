@@ -11,7 +11,7 @@ stores the nine connected codes in PostGIS and leaves nearby search unchanged.
 
 For saved drafts, open [admin](http://localhost:3000/admin), select
 **OpenStreetMap**, expand a code and choose **Edit map**. To inspect the
-original file separately, open **Import JTransit**, then
+original file separately, open **Import routes**, then
 **Preview GeoJSON for existing routes**. Choose
 [osm-preview.geojson](../../db/inventory/osm-preview.geojson) and select a
 direction. Start with **20A** for the Mandaue pilot. Each row below links

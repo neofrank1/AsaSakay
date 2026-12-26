@@ -22,7 +22,7 @@ export function readRouteFile(value: unknown, codes: string[], filename: string)
     const code = field(properties?.code, 40);
     const label = field(properties?.label, 100);
     if (feature?.type !== "Feature" || !codes.includes(code) || !label) {
-      throw new Error(`Feature ${index + 1} needs a JTransit code and direction label.`);
+      throw new Error(`Feature ${index + 1} needs a known route code and direction label.`);
     }
     const key = `${code}/${label}`;
     let draft = drafts.get(key);

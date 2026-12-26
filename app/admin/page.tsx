@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Map } from "lucide-react";
-import { catalog } from "@/lib/server/jtransit";
+import { routeCatalog } from "@/db/inventory/catalog.mjs";
 import { listRoutes } from "@/lib/server/admin-routes";
 import { adminAccess } from "@/lib/server/auth";
 import { localPreviewEnabled } from "@/lib/server/preview";
@@ -41,7 +41,7 @@ async function Workspace() {
       </section>
     );
   }
-  return <Dashboard name={access.name} routes={routes} catalog={catalog} preview={localPreviewEnabled(requestHeaders)} />;
+  return <Dashboard name={access.name} routes={routes} codes={routeCatalog().map(({ code }) => code)} preview={localPreviewEnabled(requestHeaders)} />;
 }
 
 export default function AdminPage() {

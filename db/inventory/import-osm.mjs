@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { unconfirmedDestination, unconfirmedSide, validateDirection } from "../../lib/direction.ts";
 import { databaseClient } from "../connection.mjs";
-import inventory from "./jtransit.json" with { type: "json" };
+import { auditCodes } from "./inspect-osm.mjs";
 
 const snapshot = new URL("osm-preview.geojson", import.meta.url);
-const codes = new Set(inventory.routes.map(({ code }) => code));
+const codes = new Set(auditCodes);
 
 // The audit writes each relation followed by its platforms in travel order.
 export function osmDrafts(collection) {

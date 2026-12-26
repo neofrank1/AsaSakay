@@ -228,6 +228,17 @@ h2 { font-size: 15px; font-weight: 640; letter-spacing: -.2px; }
 .details strong { font-size: 16px; color: var(--ink); }
 .details b { color: var(--sea); margin-top: 3px; font-weight: 600; }
 .result svg { align-self: center; }
+.other-stops { margin-inline: 8px; font-size: 13px; color: var(--sea); }
+.other-stops summary { padding: 9px 6px; cursor: pointer; font-weight: 600; }
+.other-stops button {
+  text-align: left;
+  height: auto;
+  white-space: normal;
+  width: 100%;
+  padding: 10px;
+  border-top: 1px solid var(--edge);
+}
+.other-stops strong { font-size: 14px; }
 .tools { position: absolute; right: 24px; top: 28px; display: grid; gap: 12px; }
 .tools > * {
   background: var(--paper);

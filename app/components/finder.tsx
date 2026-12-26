@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronRight, LocateFixed, MapPin, MapPinned, Radius, Shield
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { NearbyBoarding } from "@/lib/server/routes";
+import { groupBoardings } from "@/lib/boarding-options";
 import { RouteMap } from "./route-map";
 import { mandaue } from "./use-base-map";
 
@@ -34,8 +35,8 @@ export function Finder({ preview = false }: { preview?: boolean }) {
 
   const options = Array.isArray(results) ? results : [];
   const destinations = [...new Set(options.map((row) => row.destination))].sort();
-  const visible = options.filter((row) => !destination || row.destination === destination);
-  const selected = visible.find((row) => resultId(row) === selection);
+  const groups = groupBoardings(options, destination);
+  const selected = options.find((row) => resultId(row) === selection);
 
   useEffect(() => {
     if (!origin) return;
@@ -188,23 +189,39 @@ export function Finder({ preview = false }: { preview?: boolean }) {
                         </ListBox>
                       </Select.Popover>
                     </Select>
-                    <p className="count" role="status">{visible.length} boarding {visible.length === 1 ? "option" : "options"} · Nearest first</p>
-                    <ul className="grid gap-2">
-                      {visible.map((row) => (
-                        <li key={resultId(row)}>
-                          <Button className="result" variant="outline" aria-pressed={row === selected}
-                            onPress={() => setSelection(row === selected ? "" : resultId(row))}>
-                            <span className="route-code">{row.routeCode}</span>
-                            <span className="details">
-                              <strong>To {row.destination}</strong>
-                              <span>{row.routeName} · {row.directionLabel}</span>
-                              <span>{row.pointName} · {row.boardingSide}</span>
-                              <b>{distance(row.distanceMeters)} straight line</b>
-                            </span>
-                            <ChevronRight size={17} />
-                          </Button>
-                        </li>
-                      ))}
+                    <p className="count" role="status">{groups.length} {groups.length === 1 ? "route" : "routes"} · Nearest first</p>
+                    <ul className="grid gap-3">
+                      {groups.map((group) => {
+                        const row = group.find((option) => option === selected) ?? group[0];
+                        const others = group.filter((option) => option !== row);
+                        return (
+                          <li key={row.routeCode}>
+                            <Button className="result" variant="outline" aria-pressed={row === selected}
+                              onPress={() => setSelection(row === selected ? "" : resultId(row))}>
+                              <span className="route-code">{row.routeCode}</span>
+                              <span className="details">
+                                <strong>To {row.destination}</strong>
+                                <span>{row.routeName} · {row.directionLabel}</span>
+                                <span>{row.pointName} · {row.boardingSide}</span>
+                                <b>{distance(row.distanceMeters)} straight line</b>
+                              </span>
+                              <ChevronRight size={17} />
+                            </Button>
+                            {!!others.length && <details className="other-stops">
+                              <summary>Other boarding options ({others.length})</summary>
+                              {others.map((option) => (
+                                <Button key={resultId(option)} variant="ghost" onPress={() => setSelection(resultId(option))}>
+                                  <span className="details">
+                                    <strong>To {option.destination} · {distance(option.distanceMeters)}</strong>
+                                    <span>{option.directionLabel}</span>
+                                    <span>{option.pointName} · {option.boardingSide}</span>
+                                  </span>
+                                </Button>
+                              ))}
+                            </details>}
+                          </li>
+                        );
+                      })}
                     </ul>
                   </>
                 )}

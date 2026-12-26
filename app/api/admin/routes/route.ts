@@ -4,7 +4,7 @@ import { changeRoute, listRoutes, parseChange } from "@/lib/server/admin-routes"
 import { DraftConflict, readDirection, saveDirection } from "@/lib/server/directions";
 import { applyReview, parseReview, readReview } from "@/lib/server/review";
 import { getPrisma } from "@/lib/server/db";
-import { importJTransit, jTransitListing } from "@/lib/server/jtransit";
+import { importCatalog } from "@/lib/server/catalog";
 import { validateDirection } from "@/lib/direction";
 import type { DirectionDraft } from "@/lib/direction";
 
@@ -20,11 +20,6 @@ async function handle(request: Request) {
     }
     if (request.method !== "POST") {
       const params = new URL(request.url).searchParams;
-      const code = params.get("jtransit");
-      if (code !== null) {
-        const listing = jTransitListing(code);
-        return listing ? json(listing) : json({ error: "Listing not found." }, 404);
-      }
       const id = params.get("directionId");
       if (id === null) return json(await listRoutes());
       if (!id || id.length > 200 || id.includes("\0")) return json({ error: "Invalid direction ID." }, 400);
@@ -36,9 +31,9 @@ async function handle(request: Request) {
       return json({ error: "JSON required." }, 415);
     }
     const body = await request.json().catch(() => null);
-    if (body?.action === "importJTransit") {
-      if (Object.keys(body).length !== 1) return json({ error: "Use the saved JTransit inventory." }, 400);
-      return json(await importJTransit(getPrisma("admin")));
+    if (body?.action === "importCatalog") {
+      if (Object.keys(body).length !== 1) return json({ error: "Use the saved route catalog." }, 400);
+      return json(await importCatalog(getPrisma("admin")));
     }
     if (body?.action === "review") {
       const change = parseReview(body);

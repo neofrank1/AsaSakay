@@ -5,11 +5,9 @@ import { ArrowRight, BusFront, ChevronDown, CirclePause, FilePenLine, LogOut, Ma
 import { useState } from "react";
 import Link from "next/link";
 import type { FormEvent } from "react";
-import { JTransitImport, JTransitReference } from "./jtransit";
-import type { MapReference } from "./jtransit";
+import { CatalogImport } from "./catalog-import";
 import type { DirectionDraft } from "@/lib/direction";
 import { isOsmDirection, lugarDirectionId } from "@/lib/direction";
-import type { catalog } from "@/lib/server/jtransit";
 import { Review } from "./review";
 import { DirectionEditor } from "./direction-editor";
 import type { InventoryRoute } from "@/lib/server/admin-routes";
@@ -153,14 +151,14 @@ function RouteForm({ change, close }: { change: Change; close: () => void }) {
   );
 }
 
-export function Dashboard({ name, routes, catalog: snapshot, preview }: {
-  name: string; routes: InventoryRoute[]; catalog: typeof catalog; preview: boolean;
+export function Dashboard({ name, routes, codes, preview }: {
+  name: string; routes: InventoryRoute[]; codes: string[]; preview: boolean;
 }) {
   const [receipt, setReceipt] = useState("");
   const [search, setSearch] = useState("");
   const [source, setSource] = useState<"lugar" | "osm" | null>(null);
   const [change, setChange] = useState<Change | null>(null);
-  const [editor, setEditor] = useState<{ route: InventoryRoute; id?: string; reference?: MapReference } | null>(null);
+  const [editor, setEditor] = useState<{ route: InventoryRoute; id?: string; reference?: DirectionDraft } | null>(null);
   const [previews, setPreviews] = useState<DirectionDraft[]>([]);
   const [reviewId, setReviewId] = useState<string | null>(null);
   if (reviewId) return <Review id={reviewId} onClose={() => setReviewId(null)} />;
@@ -190,7 +188,7 @@ export function Dashboard({ name, routes, catalog: snapshot, preview }: {
           {preview && <Link className="route-nav flex items-center gap-1" href="/admin/preview">
             <MapPin size={16} /> Test recommendations
           </Link>}
-          <JTransitImport snapshot={snapshot} existing={existing} onFile={(drafts) => {
+          <CatalogImport codes={codes} existing={existing} onFile={(drafts) => {
             setSearch("");
             setPreviews(drafts);
           }} onComplete={(message) => {
@@ -215,7 +213,7 @@ export function Dashboard({ name, routes, catalog: snapshot, preview }: {
             const route = routes.find(({ code }) => code === draft.code);
             const saved = route?.directions.some(({ label }) => label === draft.label);
             return <Button key={`${draft.code}/${draft.label}`} className="admin-button" size="sm"
-              isDisabled={!route || saved} onPress={() => route && setEditor({ route, reference: { draft } })}>
+              isDisabled={!route || saved} onPress={() => route && setEditor({ route, reference: draft })}>
               {draft.code} · {draft.label}{saved ? " · Already saved" : ""}
             </Button>;
           })}
@@ -289,8 +287,6 @@ export function Dashboard({ name, routes, catalog: snapshot, preview }: {
                 <Button className="admin-button" variant="outline" onPress={() => setEditor({ route })}>
                   <Plus size={16} /> Add direction
                 </Button>
-                {snapshot.codes.includes(route.code) && <JTransitReference code={route.code}
-                  onMap={(reference) => setEditor({ route, reference })} />}
                 {route.active && <Button className="admin-button" variant="outline"
                   onPress={() => setChange({ action: "deactivate", route })}>
                   <CirclePause size={16} /> Deactivate

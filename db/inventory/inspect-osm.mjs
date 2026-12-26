@@ -1,7 +1,11 @@
 // Offline Phase 6B audit. No database connection or publication path.
 import { readFile, writeFile } from "node:fs/promises";
 import { coordinate } from "../../lib/direction.ts";
-import inventory from "./jtransit.json" with { type: "json" };
+// Scope of the regional query in cebu-routes.overpassql, including unmapped references.
+export const auditCodes = [
+  "04B", "04H", "04M", "15", "20A", "20B", "21A", "21D", "22A", "22D", "22G", "22I",
+  "23", "23D", "24", "24G", "25", "44", "46", "MI-01A", "MI-02B", "MI-03A", "MI-03B", "MI-04A",
+];
 
 function position({ lon, lat }) {
   const point = [lon, lat];
@@ -103,7 +107,7 @@ if (import.meta.main) {
   if (process.argv.length !== 3) throw new Error("Supply the saved Overpass JSON response");
   const data = JSON.parse(await readFile(process.argv[2], "utf8"));
   const lugar = JSON.parse(await readFile(new URL("lugar-cebu.geojson", import.meta.url), "utf8"));
-  const codes = new Set(inventory.routes.map(({ code }) => code));
+  const codes = new Set(auditCodes);
   for (const { properties } of lugar.features) codes.delete(properties.number);
   const { coverage, preview, fragments } = inspect(data, codes);
   const metadata = {

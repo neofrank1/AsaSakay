@@ -36,7 +36,7 @@ then run `docker compose up`. Keep the `pgdata` volume and its credentials
 intact.
 
 See [database operations](db/README.md) for migrations, tests, the
-[JTransit inventory](db/inventory/jtransit.json), and reviewed imports.
+[route catalog](db/inventory/catalog.mjs), and reviewed imports.
 
 ## Phone preview
 
@@ -82,11 +82,9 @@ npm run preview:check
 ## Public route directory
 
 Open [Routes](http://localhost:3000/routes) without signing in. Search by
-jeepney code or stop name and expand a listing to see the stop order in
-each direction. The directory labels the public JTransit snapshot as
-**Unverified**. It excludes planner coordinates and private admin edits.
-Refreshing the snapshot and rebuilding updates the directory independently
-of the verification and publication controls for nearby search.
+code, name or stop. The directory uses 40 Lugar.ph paths and nine
+OpenStreetMap route codes. It labels all listings unverified and shows
+mapped stops only where available. Private admin edits stay out of it.
 
 ## Route administration
 
@@ -101,27 +99,13 @@ details removes the route from public search and clears its verification.
 Deactivation hides the route while retaining its history. Use **Review** on a saved direction or the
 [reviewed import process](db/README.md#route-review) to publish verified data.
 
-### Import JTransit drafts
+### Import route drafts
 
-Choose **Import JTransit** in the admin dashboard to preview the saved
-[route listings](db/inventory/jtransit.json). Confirm the number of new
-drafts to add. The import uses the entire snapshot, even if the dashboard
-search is filtered. Existing codes keep their names, sources, verification
-and publication settings. Repeating an import skips those records.
-
-The snapshot contains 64 codes. Working names use the first
-and last outbound entries when available. Codes 22I and 23 have no stop
-lists, so they use code-based names. Expand a route and choose **JTransit
-reference** to see the original order, including repeated entries. Choose
-**Map outbound** or **Map inbound** to open a new direction. The amber pin
-marks the route's trip-planner location where available. It does not identify
-a boarding side. In **Add stops**, select a reference name before placing
-each confirmed boarding point.
-
-Admin drafts stay private. Importing creates no paths or boarding points.
-Confirm route names, both directions and boarding sides
-locally before using **Review**. See [source attribution and the separate
-reviewed import](db/README.md#route-review).
+Choose **Import routes** in the admin dashboard. The [catalog](db/inventory/catalog.mjs)
+reads the two saved GeoJSON collections. The import creates missing
+inactive route records and preserves existing edits. Load the geometry
+with `npm run db:lugar` and `npm run db:osm` after importing the codes.
+See [database operations](db/README.md#lugarph-path-drafts).
 
 ### Edit Lugar.ph paths
 
@@ -147,7 +131,7 @@ boarding point before review. See [import instructions](db/README.md#openstreetm
 
 ### Preview a route file
 
-After importing the route codes, open **Import JTransit** and choose a
+After importing the route codes, open **Import routes** and choose a
 GeoJSON file (up to 32 MB). Use a `FeatureCollection` with WGS84 coordinates
 in `[longitude, latitude]` order. A file can contain multiple routes.
 
@@ -219,9 +203,10 @@ inventory during review, reopen it and check the new data before continuing.
 ## Commuter map
 
 Use GPS on localhost or HTTPS, or choose a starting point on the map.
-The initial Mandaue view does not trigger a search. Pick a radius, then
-filter nearby results by destination and select a boarding point to view
-the direction's path. Expect empty results until verified routes are imported.
+The initial Mandaue view does not trigger a search. Each route appears
+once with the closest matching stop. Expand **Other boarding options**
+for more stops or the opposite direction. The destination filter applies
+before grouping. Select an option to see its exact direction path.
 
 MapLibre GL JS loads the [OpenFreeMap Liberty style](https://openfreemap.org/quick_start/)
 directly in the browser. No API key is required. Map requests reveal the

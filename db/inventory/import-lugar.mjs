@@ -2,10 +2,10 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { databaseClient } from "../connection.mjs";
 import { coordinate, unconfirmedDestination, lugarDirectionId, validateDirection } from "../../lib/direction.ts";
-import inventory from "./jtransit.json" with { type: "json" };
+import { readFileSync } from "node:fs";
 
 const snapshot = new URL("lugar-cebu.geojson", import.meta.url);
-const codes = new Set(inventory.routes.map(({ code }) => code));
+const codes = new Set(JSON.parse(readFileSync(snapshot, "utf8")).features.map(({ properties }) => properties.number));
 const statuses = new Map([
   ["osm_route_relation", "OpenStreetMap"],
   ["archived_dotc_gtfs_shape", "DOTC archive (2017)"],

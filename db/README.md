@@ -152,7 +152,7 @@ project whose data you want to keep.
 
 ## Lugar.ph path drafts
 
-After importing the JTransit codes in admin, run `npm run db:lugar` on the
+After importing the route catalog in admin, run `npm run db:lugar` on the
 host. It uses the admin database role and the [saved GeoJSON](inventory/lugar-cebu.geojson).
 The transaction only seeds existing inactive, unverified routes without
 directions. Repeating the command preserves edits. No landmarks become
@@ -174,7 +174,7 @@ the DOTC Cebu archive, is distributed under [ODbL 1.0](https://opendatacommons.o
 
 ## OpenStreetMap drafts
 
-Run `npm run db:osm` after importing the JTransit codes. The admin role
+Run `npm run db:osm` after importing the route catalog. The admin role
 loads only [connected paths](inventory/osm-preview.geojson) into empty,
 inactive and unverified routes. Existing directions are skipped by code.
 All variants, candidate platforms and ordered links are saved in one
@@ -208,38 +208,16 @@ under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
 ## Route review
 
-[The JTransit inventory](inventory/jtransit.json) is a research snapshot
-of the [public jeepney directory](https://www.jtransit.app/routes).
-Refresh it with `node db/inventory/collect.mjs`. The collector reads
-public route pages sequentially and validates stop counts. To process
-saved HTML, run `node db/inventory/collect.mjs <folder>` with `routes.html`
-and `pages/<code>.html` inside that folder. An empty
-directions list means the page exposed no ordered stop list. The [dashboard import](../README.md#import-jtransit-drafts)
-uses this saved snapshot to create missing inactive route records.
-The [public directory](../README.md#public-route-directory) lists unverified
-codes and stop names. The optional `plannerPin` from each route's trip-planner
-link stays in the admin preview. Neither feeds nearby search. Never
-reuse a pin across routes based on matching names. See the
-[GeoJSON preview](../README.md#preview-a-route-file) for user-supplied paths.
-Refresh the listing file and rebuild the app to use a new snapshot in production.
+The [catalog](inventory/catalog.mjs) derives route codes, names and
+available stop lists from Lugar.ph and OpenStreetMap. Use the
+[dashboard import](../README.md#import-route-drafts) for missing codes
+or [preview a route file](../README.md#preview-a-route-file) for existing
+inventory records. Neither publishes data.
 
-Route data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
-via JTransit. The inventory is available under the
-[Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
-Keep attribution with redistributed data.
-
-The December 25, 2026 snapshot contains 64 jeepney codes. Of these, 62
-have a planner pin and outbound and inbound lists totaling 5,393 stop entries.
-[22I](https://www.jtransit.app/routes/22I) and [23](https://www.jtransit.app/routes/23)
-had no ordered lists in the public HTML. Repeated stops are counted once
-per occurrence, so this total does not measure unique boarding locations.
-
-Use [21D](https://www.jtransit.app/routes/21D) as a Mandaue candidate.
-Check the outbound and inbound lists separately. Confirm the route code,
-signboard destination, actual path, and legal boarding locations on each
-side with a local source. An intersection name alone cannot establish where
-a passenger can board. Do not manufacture paths by connecting stop names
-or reversing a line.
+Keep [21D](../specs/v1-0/PILOT.md) separate from the directory. Its two
+OpenStreetMap variants have incomplete geometry. Confirm the route code,
+signboard, actual path and boarding locations on each side locally.
+Never connect stop names or infer a return trip by reversing a line.
 
 Use the [admin review workflow](../README.md#review-and-publish) to verify
 and publish records in place. The admin API checks the database date,
