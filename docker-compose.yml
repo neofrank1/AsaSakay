@@ -1,0 +1,78 @@
+services:
+  db:
+    image: postgis/postgis:16-3.5-alpine@sha256:47e961a569fd52ff31f0fe205ed91eeab17d9f5fff6722e6d7ea6b588748b293
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: ${DB_USER:?Set DB_USER in .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_DB: ${DB_NAME:?Set DB_NAME in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$POSTGRES_PASSWORD" psql -h 127.0.0.1
+          -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -w -c 'SELECT 1'
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build: ./db
+    working_dir: /app
+    environment:
+      NPM_CONFIG_FETCH_RETRIES: "5"
+      NPM_CONFIG_FETCH_RETRY_MINTIMEOUT: "1500"
+      NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT: "12000"
+      DB_HOST: db
+      DB_USER: ${DB_USER:?Set DB_USER in .env}
+      DB_NAME: ${DB_NAME:?Set DB_NAME in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env}
+      DB_ADMIN_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD in .env}
+    volumes:
+      - ./package.json:/app/package.json:ro
+      - ./package-lock.json:/app/package-lock.json:ro
+      - ./db:/app/db:ro
+      - ./prisma:/app/prisma:ro
+      - ./prisma.config.ts:/app/prisma.config.ts:ro
+      - prisma_cache:/root/.cache/prisma
+      - npm_cache:/root/.npm
+      - generated:/app/generated
+      - dependencies:/app/node_modules
+    command: sh db/start.sh
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    image: node:26-bookworm-slim
+    working_dir: /app
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      LOCAL_ROUTE_DEMO: ${LOCAL_ROUTE_DEMO:-false}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
+      ADMIN_DATABASE_URL: "postgresql://asasakay_admin:${DB_ADMIN_PASSWORD}@db:5432/${DB_NAME}"
+      DATABASE_URL: "postgresql://asasakay_app:${DB_APP_PASSWORD}@db:5432/${DB_NAME}"
+    volumes:
+      - .:/app
+      # Hide the owner's credentials from Next.js's automatic .env loader.
+      - ./.env.example:/app/.env:ro
+      - dependencies:/app/node_modules:ro
+      - generated:/app/generated:ro
+      - /app/.next
+    command: npm run dev -- --hostname 0.0.0.0
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  dependencies:
+  generated:
+  prisma_cache:
+  npm_cache:

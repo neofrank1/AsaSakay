@@ -1,3 +1,45 @@
+# Repository Guidelines
+
+**Read [specs/GOAL.md](specs/GOAL.md) first.** Store plans by branch under `specs/`, replacing dots with hyphens. For `v1.0`, use [specs/v1-0/IMPLEMENTATION.md](specs/v1-0/IMPLEMENTATION.md).
+
+## Project Structure & Module Organization
+
+In the Next.js App Router, edit `app/page.tsx` for the home page and `app/layout.tsx` for shared markup, fonts, and metadata. Route folders mirror URLs. For example, `app/routes/page.tsx` serves `/routes`.
+
+Keep global styles in `app/globals.css`. Serve static assets from `public/`. Leave generated files in `.next/` and `next-env.d.ts` untouched.
+
+## Build, Test, and Development Commands
+
+Copy `.env.example` to `.env`. Set the database owner and name, three distinct database passwords, and a separate `BETTER_AUTH_SECRET`. Match `BETTER_AUTH_URL` to the browser origin. Validate with `docker compose config --quiet`.
+
+- `docker compose up` starts PostgreSQL 16 with PostGIS, runs migrations, then starts Next.js.
+- `docker compose down` preserves `pgdata`.
+- `npm run db:migrate` deploys Prisma migrations. See [database instructions](db/README.md) for creating migrations, imports, and backups.
+- `npm run db:generate` refreshes Prisma Client. Use `getPrisma()` for public queries. Reserve `getPrisma("admin")` for Better Auth and authorized admin operations. Check `adminAccess()` server-side on every protected request.
+- `npm ci` installs dependencies from `package-lock.json`.
+- `npm run dev` starts the development server at `http://localhost:3000`.
+- `npm run lint` checks the code with ESLint’s Next.js Core Web Vitals and TypeScript rules.
+- `npm run build` creates a production build.
+- `npm start` serves the most recent production build.
+
+## Coding Style & Naming Conventions
+
+Follow the existing two-space indentation, double quotes, and semicolons. Use PascalCase for React components and camelCase for functions and variables. Keep Next.js filenames such as `page.tsx` and `layout.tsx` lowercase.
+
+TypeScript runs in strict mode. Use `import type` for type-only imports. The `@/` alias resolves from the repository root. Check `node_modules/next/dist/docs/app/` for guidance specific to the installed Next.js version.
+
+Use HeroUI v3 for UI components. Import components directly, for example `import { Button } from "@heroui/react";`. Use Tailwind utilities for layout and custom styling. Keep the `@heroui/styles` import after `tailwindcss` in `app/globals.css`.
+
+## Testing Guidelines
+
+Run `DB_NAME=asasakay_test npm test` for the database and API suites against the dedicated test database. Keep unverified routes in `db/inventory/`. For application changes, run `npm run lint` and `npm run build`, then exercise affected routes locally. For UI changes, check mobile and desktop widths in both light and dark modes.
+
+## Commit & Pull Request Guidelines
+
+Use short, imperative commit subjects such as `Add route search to the home page`.
+
+In each pull request, explain the change and its purpose, link related issues when applicable, and list the checks you ran. Include screenshots for visible changes and reproduction steps for bug fixes.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
