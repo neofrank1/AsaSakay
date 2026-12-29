@@ -77,7 +77,7 @@ export function Finder({ scope }: { scope: SearchScope }) {
       }
     }
     search();
-    if (!testing && origin.source === "Pin") suggest();
+    if (!testing) suggest();
     return () => controller.abort();
   }, [origin, radius, attempt, preview, testing]);
 
@@ -89,7 +89,7 @@ export function Finder({ scope }: { scope: SearchScope }) {
     setSelection("");
     setDestination("");
     setResults("loading");
-    setSuggestions(!testing && start?.source === "Pin" ? "loading" : []);
+    setSuggestions(!testing && start ? "loading" : []);
     setOrigin(start);
     setRadius(meters);
     setAttempt((value) => value + 1);
@@ -118,7 +118,7 @@ export function Finder({ scope }: { scope: SearchScope }) {
     setChoosing(true);
   }
 
-  const pinSearch = !testing && origin?.source === "Pin";
+  const publicSearch = !testing && origin !== null;
   const wider = radii.find((meters) => meters > radius);
   return (
     <main className={`finder${choosing ? " choosing" : ""}`}>
@@ -126,7 +126,7 @@ export function Finder({ scope }: { scope: SearchScope }) {
         onPin={(point) => newSearch({ ...point, source: "Pin" }, radius)}
         onCancel={() => setChoosing(false)} />
       {!choosing && (
-        <section className={`panel${origin ? " searching" : ""}${pinSearch ? " pin-search" : ""}`} aria-label="Jeepney finder">
+        <section className={`panel${origin ? " searching" : ""}${publicSearch ? " public-search" : ""}`} aria-label="Jeepney finder">
           {!origin && <div aria-hidden="true" className="illustration" />}
           <div className="panel-body">
             {origin ? (

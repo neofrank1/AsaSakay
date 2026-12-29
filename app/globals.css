@@ -434,16 +434,16 @@ h2 { font-size: 15px; font-weight: 640; letter-spacing: -.2px; }
 .unverified-tag { color: light-dark(#884508, #ffce83); font-weight: 650; font-size: 12px; }
 
 @media (max-width: 799px) {
-  .panel.pin-search { height: 57%; }
-  .pin-search .panel-body { display: grid; grid-template-columns: auto 1fr auto; align-items: center; }
-  .pin-search .back { width: 36px; min-width: 36px; }
-  .pin-search .back span, .pin-search .source-name { display: none; }
-  .pin-search h1 { font-size: clamp(17px, 5vw, 22px); letter-spacing: -.6px; }
-  .pin-search .origin { gap: 4px; }
-  .pin-search .radius, .pin-search .results { grid-column: 1 / -1; min-width: 0; }
-  .pin-search .radius { margin-top: 2px; padding-top: 8px; }
-  .pin-search .results { margin-top: 10px; }
-  .pin-search .suggestions { margin-top: 8px; }
-  .pin-search .suggestion-warning { padding: 9px 10px; }
-  .pin-search .suggestions .count { margin-top: 8px; }
+  .panel.public-search { height: 57%; }
+  .public-search .panel-body { display: grid; grid-template-columns: auto 1fr auto; align-items: center; }
+  .public-search .back { width: 36px; min-width: 36px; }
+  .public-search .back span, .public-search .source-name { display: none; }
+  .public-search h1 { font-size: clamp(17px, 5vw, 22px); letter-spacing: -.6px; }
+  .public-search .origin { gap: 4px; }
+  .public-search .radius, .public-search .results { grid-column: 1 / -1; min-width: 0; }
+  .public-search .radius { margin-top: 2px; padding-top: 8px; }
+  .public-search .results { margin-top: 10px; }
+  .public-search .suggestions { margin-top: 8px; }
+  .public-search .suggestion-warning { padding: 9px 10px; }
+  .public-search .suggestions .count { margin-top: 8px; }
 }

@@ -33,7 +33,7 @@ export function HeaderActions({ directory = false, demo = false }: { directory?:
                   <li>Select a route to see its path. Verified results include the boarding side and can be filtered by destination.</li>
                 </ol>
                 <p>{demo ? "This local test uses unverified stops. Do not rely on these results for travel."
-                  : "Dropping a pin also shows unverified suggestions from Lugar.ph and OpenStreetMap. A nearby route may not allow boarding at that location."}</p>
+                  : "Both GPS and map pins can show unverified suggestions from Lugar.ph and OpenStreetMap. Confirm where to board locally."}</p>
               </Modal.Body>
             </Modal.Dialog>
           </Modal.Container>

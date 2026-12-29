@@ -228,10 +228,15 @@ inventory during review, reopen it and check the new data before continuing.
 ## Commuter map
 
 Use GPS on localhost or HTTPS, or choose a starting point on the map.
-The initial Mandaue view does not trigger a search. Each route appears
+The initial Mandaue view does not trigger a search. Each verified route appears
 once with the closest matching stop. Expand **Other boarding options**
 for more stops or the opposite direction. The destination filter applies
 before grouping. Select an option to see its exact direction path.
+
+For both GPS and map pins, the browser also checks the public route
+catalog within the selected radius. **Unverified suggestions** appear
+separately and exclude routes already listed as verified. A path-only
+match shows the distance to the route line. It does not confirm a stop.
 
 MapLibre GL JS loads the [OpenFreeMap Liberty style](https://openfreemap.org/quick_start/)
 directly in the browser. No API key is required. Map requests reveal the
