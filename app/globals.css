@@ -197,7 +197,7 @@ h2 { font-size: 15px; font-weight: 640; letter-spacing: -.2px; }
 .back, .origin { padding: 0; color: var(--sea); font-size: 14px; justify-content: start; }
 .searching h1 { margin: 7px 0; }
 .origin { color: var(--sub); width: 100%; }
-.origin span { margin-left: auto; color: var(--sea); }
+.origin span:last-child { margin-left: auto; color: var(--sea); }
 .searching .radius { margin-top: 8px; padding-top: 12px; }
 .results { margin-top: 18px; }
 .results [role="status"], .results [role="alert"] { color: var(--sub); font-size: 14px; }
@@ -412,4 +412,38 @@ h2 { font-size: 15px; font-weight: 640; letter-spacing: -.2px; }
 @media (max-width: 799px) {
   .map-error:not(.overview-note) { font-size: 12px; bottom: auto; top: 12px; }
   .choosing .map-error { font-size: 12px; }
+}
+
+.suggestions { margin-top: 12px; }
+.suggestion-warning, .map-message.unverified-path {
+  background: light-dark(#fff2d8, #48341c);
+  color: light-dark(#794311, #ffdc99);
+}
+.suggestion-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  border-radius: 13px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.suggestion-warning svg { flex-shrink: 0; margin-top: 2px; }
+.suggestion-warning h2 { color: inherit; margin-bottom: 2px; }
+.suggestions .count { margin-top: 12px; }
+.unverified-tag { color: light-dark(#884508, #ffce83); font-weight: 650; font-size: 12px; }
+
+@media (max-width: 799px) {
+  .panel.pin-search { height: 57%; }
+  .pin-search .panel-body { display: grid; grid-template-columns: auto 1fr auto; align-items: center; }
+  .pin-search .back { width: 36px; min-width: 36px; }
+  .pin-search .back span, .pin-search .source-name { display: none; }
+  .pin-search h1 { font-size: clamp(17px, 5vw, 22px); letter-spacing: -.6px; }
+  .pin-search .origin { gap: 4px; }
+  .pin-search .radius, .pin-search .results { grid-column: 1 / -1; min-width: 0; }
+  .pin-search .radius { margin-top: 2px; padding-top: 8px; }
+  .pin-search .results { margin-top: 10px; }
+  .pin-search .suggestions { margin-top: 8px; }
+  .pin-search .suggestion-warning { padding: 9px 10px; }
+  .pin-search .suggestions .count { margin-top: 8px; }
 }

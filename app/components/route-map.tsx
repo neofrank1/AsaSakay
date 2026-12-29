@@ -4,6 +4,7 @@ import { Button, Spinner } from "@heroui/react";
 import { Crosshair, MapPin, MapPinOff, Minus, MousePointerClick, Plus } from "lucide-react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useState } from "react";
+import type { RouteSuggestion } from "@/lib/route-suggestions";
 import type { NearbyBoarding, SearchScope } from "@/lib/server/routes";
 import { mandaue, useBaseMap } from "./use-base-map";
 import type { LoadedMap } from "./use-base-map";
@@ -13,7 +14,7 @@ type Props = {
   scope: SearchScope;
   origin: Origin | null;
   radius: number;
-  selected?: NearbyBoarding;
+  selected?: NearbyBoarding | RouteSuggestion;
   choosing: boolean;
   onPin: (point: Origin) => void;
   onCancel: () => void;
@@ -38,7 +39,7 @@ function marker({ map, lib }: LoadedMap, point: Origin, text: string, kind: stri
 }
 
 function Direction({ view, origin, selected, scope }: {
-  view: LoadedMap; origin: Origin; selected: NearbyBoarding; scope: SearchScope;
+  view: LoadedMap; origin: Origin; selected: NearbyBoarding | RouteSuggestion; scope: SearchScope;
 }) {
   const [status, setStatus] = useState<"loading" | "failed" | "ready">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -46,18 +47,35 @@ function Direction({ view, origin, selected, scope }: {
     const { map, lib } = view;
     map.resize();
     const controller = new AbortController();
-    const stop = marker(view, selected, `${selected.routeCode} · ${scope !== "public" ? "Test stop" : "Board at"} ${selected.pointName}`, "stop");
-    const bounds = new lib.LngLatBounds().extend(coordinates(origin)).extend(coordinates(selected));
-    map.fitBounds(bounds, { padding: padding(map), maxZoom: 16, duration: 0 });
+    const bounds = new lib.LngLatBounds().extend(coordinates(origin));
+    let stop: ReturnType<typeof marker> | undefined;
+    if ("verified" in selected) {
+      if (selected.stop) {
+        const [longitude, latitude] = selected.stop.coordinates;
+        bounds.extend(selected.stop.coordinates);
+        stop = marker(view, { longitude, latitude }, `Unverified · ${selected.stop.name}`, "stop");
+      }
+    } else {
+      stop = marker(view, selected, `${selected.routeCode} · ${scope !== "public" ? "Test stop" : "Board at"} ${selected.pointName}`, "stop");
+      bounds.extend(coordinates(selected));
+      map.fitBounds(bounds, { padding: padding(map), maxZoom: 16, duration: 0 });
+    }
     async function draw() {
       try {
-        const id = encodeURIComponent(selected.directionId);
-        const response = await fetch(scope === "preview" ? `/api/admin/preview?directionId=${id}` : `/api/directions/${id}`, {
-          signal: controller.signal, cache: "no-store",
-        });
-        if (!response.ok) throw new Error();
-        const path: GeoJSON.Feature<GeoJSON.LineString> = await response.json();
-        if (controller.signal.aborted) return;
+        let paths: GeoJSON.Position[][];
+        if ("verified" in selected) {
+          paths = selected.paths;
+        } else {
+          const id = encodeURIComponent(selected.directionId);
+          const response = await fetch(scope === "preview" ? `/api/admin/preview?directionId=${id}` : `/api/directions/${id}`, {
+            signal: controller.signal, cache: "no-store",
+          });
+          if (!response.ok) throw new Error();
+          const feature: GeoJSON.Feature<GeoJSON.LineString> = await response.json();
+          if (controller.signal.aborted) return;
+          paths = [feature.geometry.coordinates];
+        }
+        const path: GeoJSON.MultiLineString = { type: "MultiLineString", coordinates: paths };
         map.addSource("direction", { type: "geojson", data: path });
         for (const [id, color, width] of [["outline", "#fff", 9], ["path", "#00796e", 5]] as const) {
           map.addLayer({
@@ -65,7 +83,9 @@ function Direction({ view, origin, selected, scope }: {
             paint: { "line-color": color, "line-width": width },
           });
         }
-        for (const [lng, lat] of path.geometry.coordinates) bounds.extend([lng, lat]);
+        for (const line of paths) {
+          for (const [lng, lat] of line) bounds.extend([lng, lat]);
+        }
         map.fitBounds(bounds, { padding: padding(map), maxZoom: 16, duration: 350 });
         setStatus("ready");
       } catch {
@@ -75,7 +95,7 @@ function Direction({ view, origin, selected, scope }: {
     draw();
     return () => {
       controller.abort();
-      stop.remove();
+      stop?.remove();
       if (!map.style) return;
       if (map.getLayer("path")) map.removeLayer("path");
       if (map.getLayer("outline")) map.removeLayer("outline");
@@ -84,14 +104,15 @@ function Direction({ view, origin, selected, scope }: {
   }, [view, origin, selected, attempt, scope]);
 
   return (
-    <div className="map-message" role="status">
+    <div className={"verified" in selected ? "map-message unverified-path" : "map-message"} role="status">
       {status === "failed" ?
         <>Path unavailable <Button variant="ghost" onPress={() => {
           setStatus("loading");
           setAttempt(attempt + 1);
         }}>Retry path</Button></> :
         status === "loading" ? "Loading path…" :
-          <><b className="route-code">{selected.routeCode}</b> To {selected.destination}</>}
+          <><b className="route-code">{selected.routeCode}</b>
+            {"verified" in selected ? "Unverified route" : `To ${selected.destination}`}</>}
     </div>
   );
 }
@@ -213,7 +234,7 @@ function MapView({ origin, radius, selected, choosing, onPin, onCancel, offline,
         <p className="map-message hint"><MousePointerClick size={17} /> Select a starting point on the map</p>
       ) : null}
       {view && origin && selected && !choosing && (
-        <Direction key={JSON.stringify([selected.directionId, selected.pointId])}
+        <Direction key={"verified" in selected ? selected.routeCode : JSON.stringify([selected.directionId, selected.pointId])}
           view={view} origin={origin} selected={selected} scope={scope} />
       )}
     </>

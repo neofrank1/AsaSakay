@@ -4,13 +4,7 @@ import { Button, Spinner } from "@heroui/react";
 import { Maximize, TriangleAlert, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useBaseMap } from "@/app/components/use-base-map";
-import type { Coordinate } from "@/lib/direction";
-
-type Network = {
-  verified: false;
-  paths: { code: string; coordinates: Coordinate[] }[];
-  stops: { name: string; codes: string[]; coordinates: Coordinate }[];
-};
+import type { Network } from "@/lib/route-suggestions";
 
 type Props = { codes: string[]; selected: string; select: (code: string) => void };
 

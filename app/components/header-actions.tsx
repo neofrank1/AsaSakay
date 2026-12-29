@@ -29,11 +29,11 @@ export function HeaderActions({ directory = false, demo = false }: { directory?:
               <Modal.Body>
                 <ol className="list-decimal pl-5 space-y-3">
                   <li>Share your current location or choose a starting point on the map.</li>
-                  <li>Pick a search radius. Distances are straight lines to boarding points, so walking may take longer.</li>
-                  <li>Filter by destination or select any result to see the boarding side and full route in that direction.</li>
+                  <li>Pick a search radius. Distances are straight lines to stops or route paths, so walking may take longer.</li>
+                  <li>Select a route to see its path. Verified results include the boarding side and can be filtered by destination.</li>
                 </ol>
                 <p>{demo ? "This local test uses unverified stops. Do not rely on these results for travel."
-                  : "Nearby search covers verified boarding points in Mandaue City. Browse Routes for unverified listings across Cebu."}</p>
+                  : "Dropping a pin also shows unverified suggestions from Lugar.ph and OpenStreetMap. A nearby route may not allow boarding at that location."}</p>
               </Modal.Body>
             </Modal.Dialog>
           </Modal.Container>

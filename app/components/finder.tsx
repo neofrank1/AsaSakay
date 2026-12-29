@@ -1,10 +1,12 @@
 "use client";
 
 import { Button, Label, ListBox, Select, Spinner, ToggleButton, ToggleButtonGroup } from "@heroui/react";
-import { ArrowLeft, ChevronRight, LocateFixed, MapPin, MapPinned, Radius, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ChevronRight, LocateFixed, MapPin, MapPinned, Radius, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { NearbyBoarding, SearchScope } from "@/lib/server/routes";
+import { nearbySuggestions } from "@/lib/route-suggestions";
+import type { Network, RouteSuggestion } from "@/lib/route-suggestions";
 import { groupBoardings } from "@/lib/boarding-options";
 import { RouteMap } from "./route-map";
 import { mandaue } from "./use-base-map";
@@ -30,6 +32,7 @@ export function Finder({ scope }: { scope: SearchScope }) {
   const [warning, setWarning] = useState("");
   const [radius, setRadius] = useState(300);
   const [results, setResults] = useState<NearbyBoarding[] | "loading" | "failed">("loading");
+  const [suggestions, setSuggestions] = useState<RouteSuggestion[] | "loading" | "failed">([]);
   const [destination, setDestination] = useState("");
   const [selection, setSelection] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -38,7 +41,10 @@ export function Finder({ scope }: { scope: SearchScope }) {
   const options = Array.isArray(results) ? results : [];
   const destinations = [...new Set(options.map((row) => row.destination))].sort();
   const groups = groupBoardings(options, destination);
-  const selected = options.find((row) => resultId(row) === selection);
+  const suggested = Array.isArray(suggestions) && !destination
+    ? suggestions.filter((row) => !options.some((option) => option.routeCode === row.routeCode)) : [];
+  const selected = options.find((row) => resultId(row) === selection) ??
+    suggested.find((row) => row.routeCode === selection);
 
   useEffect(() => {
     if (!origin) return;
@@ -58,9 +64,22 @@ export function Finder({ scope }: { scope: SearchScope }) {
         if (!controller.signal.aborted) setResults("failed");
       }
     }
+    async function suggest() {
+      try {
+        const response = await fetch("/routes/paths", { signal: controller.signal });
+        if (!response.ok) throw new Error();
+        const network: Network = await response.json();
+        if (!controller.signal.aborted) {
+          setSuggestions(nearbySuggestions(network, [longitude, latitude], radius));
+        }
+      } catch {
+        if (!controller.signal.aborted) setSuggestions("failed");
+      }
+    }
     search();
+    if (!testing && origin.source === "Pin") suggest();
     return () => controller.abort();
-  }, [origin, radius, attempt, preview]);
+  }, [origin, radius, attempt, preview, testing]);
 
   function newSearch(start: Start | null, meters: number) {
     locationRequest.current++;
@@ -70,6 +89,7 @@ export function Finder({ scope }: { scope: SearchScope }) {
     setSelection("");
     setDestination("");
     setResults("loading");
+    setSuggestions(!testing && start?.source === "Pin" ? "loading" : []);
     setOrigin(start);
     setRadius(meters);
     setAttempt((value) => value + 1);
@@ -98,6 +118,7 @@ export function Finder({ scope }: { scope: SearchScope }) {
     setChoosing(true);
   }
 
+  const pinSearch = !testing && origin?.source === "Pin";
   const wider = radii.find((meters) => meters > radius);
   return (
     <main className={`finder${choosing ? " choosing" : ""}`}>
@@ -105,17 +126,17 @@ export function Finder({ scope }: { scope: SearchScope }) {
         onPin={(point) => newSearch({ ...point, source: "Pin" }, radius)}
         onCancel={() => setChoosing(false)} />
       {!choosing && (
-        <section className={`panel${origin ? " searching" : ""}`} aria-label="Jeepney finder">
+        <section className={`panel${origin ? " searching" : ""}${pinSearch ? " pin-search" : ""}`} aria-label="Jeepney finder">
           {!origin && <div aria-hidden="true" className="illustration" />}
           <div className="panel-body">
             {origin ? (
               <>
-                <Button className="back" variant="ghost" onPress={() => newSearch(null, radius)}>
-                  <ArrowLeft size={17} /> Change starting point
+                <Button className="back" aria-label="Change starting point" variant="ghost" onPress={() => newSearch(null, radius)}>
+                  <ArrowLeft size={17} /> <span>Change starting point</span>
                 </Button>
                 <h1>{preview ? "Nearby test results" : "Nearby jeepneys"}</h1>
                 <Button variant="ghost" className="origin" onPress={choose}>
-                  <MapPin size={17} /> {origin.source === "GPS" ? "My location" : "Dropped pin"}
+                  <MapPin size={17} /> <span className="source-name">{origin.source === "GPS" ? "My location" : "Dropped pin"}</span>
                   <span>Move pin</span>
                 </Button>
               </>
@@ -164,9 +185,11 @@ export function Finder({ scope }: { scope: SearchScope }) {
                   <p role="status" className="flex items-center justify-center gap-2"><Spinner size="sm" /> Finding nearby stops…</p>
                 ) : results === "failed" ? (
                   <div role="alert">
-                    <p>We couldn’t load routes. Check your connection and try again.</p>
+                    <p>We couldn’t load nearby stops. Check your connection and try again.</p>
                     <Button className="secondary" onPress={() => newSearch(origin, radius)}>Retry search</Button>
                   </div>
+                ) : !options.length && (suggested.length > 0 || suggestions === "loading") ? (
+                  <p className="text-sm" role="status">No verified stops within {distance(radius)}.</p>
                 ) : !options.length ? (
                   <div role="status">
                     <MapPinned size={29} className="mx-auto mb-2" />
@@ -183,6 +206,7 @@ export function Finder({ scope }: { scope: SearchScope }) {
                   </div>
                 ) : (
                   <>
+                    {!testing && <h2 className="mb-2">Verified boarding points</h2>}
                     <Select className="destinations" value={destination || null} placeholder="All destinations"
                       onChange={(value) => { setDestination(String(value ?? "")); setSelection(""); }}>
                       <Label>Destination</Label>
@@ -229,6 +253,48 @@ export function Finder({ scope }: { scope: SearchScope }) {
                       })}
                     </ul>
                   </>
+                )}
+                {results !== "loading" && !destination && (
+                  suggestions === "loading" ? <p role="status">Checking mapped routes…</p> :
+                  suggestions === "failed" ? (
+                    <p className="warning" role="alert">
+                      Unverified suggestions unavailable.{" "}
+                      <Button variant="ghost" onPress={() => newSearch(origin, radius)}>Retry</Button>
+                    </p>
+                  ) : !!suggested.length && (
+                    <section className="suggestions" aria-label="Unverified suggestions">
+                      <div className="suggestion-warning">
+                        <TriangleAlert size={19} aria-hidden="true" />
+                        <div>
+                          <h2>Unverified suggestions</h2>
+                          <p>Routes and stops may have changed. Confirm service and where to board locally.</p>
+                        </div>
+                      </div>
+                      <p className="count" role="status">
+                        {suggested.length} {suggested.length === 1 ? "route" : "routes"} · Nearest first
+                      </p>
+                      <ul className="grid gap-3">
+                        {suggested.map((row) => (
+                          <li key={row.routeCode}>
+                            <Button className="result" variant="outline" aria-pressed={row === selected}
+                              onPress={() => setSelection(row === selected ? "" : row.routeCode)}>
+                              <span className="route-code">{row.routeCode}</span>
+                              <span className="details">
+                                <span className="unverified-tag">Unverified · {row.stop ? "Mapped stop" : "Path only"}</span>
+                                <strong>{row.stop?.name ?? row.name}</strong>
+                                <span>{row.stop ? row.name : "Boarding here is unconfirmed."}</span>
+                                <b>{distance(row.distanceMeters)} to {row.stop ? "stop" : "route path"} · Straight line</b>
+                              </span>
+                              <ChevronRight size={17} />
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                      <Link className="block mt-3 text-sm underline" href="/routes" prefetch={false}>
+                        Explore unverified route map
+                      </Link>
+                    </section>
+                  )
                 )}
               </div>
             )}
