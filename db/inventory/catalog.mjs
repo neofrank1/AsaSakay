@@ -44,3 +44,24 @@ export function routeCatalog() {
   }
   return [...routes.values()].sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }));
 }
+
+// Publish only the saved source snapshots. Admin drafts and disconnected
+// OSM fragments must never become visible through this map.
+export function unverifiedMap() {
+  const paths = [];
+  const stops = new Map();
+  for (const { properties, geometry } of [
+    ...readFeatures("lugar-cebu.geojson"), ...readFeatures("osm-preview.geojson"),
+  ]) {
+    const { number, code, name, osmNode } = properties;
+    if (geometry.type === "LineString") {
+      paths.push({ code: number ?? code, coordinates: geometry.coordinates });
+    } else if (geometry.type === "Point" && osmNode && code) {
+      // A single platform can serve multiple directions and routes.
+      const stop = stops.get(osmNode) ?? { name, coordinates: geometry.coordinates, codes: [] };
+      if (!stop.codes.includes(code)) stop.codes.push(code);
+      stops.set(osmNode, stop);
+    }
+  }
+  return { verified: false, paths, stops: [...stops.values()] };
+}

@@ -22,7 +22,7 @@ const overview: StyleSpecification = {
   layers: [{ id: "overview", type: "raster", source: "overview" }],
 };
 
-export function useBaseMap(offline: boolean, fallback: () => void, onClick: (point: Coordinate) => void) {
+export function useBaseMap(offline: boolean, fallback: () => void, onClick: (point: Coordinate, map: MapLibreMap) => void) {
   const container = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<LoadedMap>();
   const [error, setError] = useState(false);
@@ -49,7 +49,7 @@ export function useBaseMap(offline: boolean, fallback: () => void, onClick: (poi
       });
       instance = map;
       map.touchZoomRotate.disableRotation();
-      map.on("click", ({ lngLat }) => pick([lngLat.lng, lngLat.lat]));
+      map.on("click", ({ lngLat }) => pick([lngLat.lng, lngLat.lat], map));
       map.on("error", (event) => {
         if (active && (!map.isStyleLoaded() || ("sourceId" in event && event.sourceId === "openmaptiles"))) unavailable();
       });

@@ -133,6 +133,9 @@ export function Finder({ scope }: { scope: SearchScope }) {
                   <Button className="secondary" variant="outline" onPress={choose}>
                     <MapPin size={20} /> Choose on map
                   </Button>
+                  {!testing && <Link className="route-nav flex items-center justify-center gap-2" href="/routes" prefetch={false}>
+                    <MapPinned size={17} /> Explore unverified route map
+                  </Link>}
                   {testing && <Button variant="ghost" onPress={() =>
                     newSearch({ longitude: mandaue[0], latitude: mandaue[1], source: "Pin" }, radius)}>
                     <MapPinned size={18} /> Use Guizo test pin
@@ -175,7 +178,7 @@ export function Finder({ scope }: { scope: SearchScope }) {
                     </Button>}
                     <Button className="secondary" onPress={choose}>Move starting point</Button>
                     <Link className="block mt-3 text-sm underline" href={preview ? "/admin" : "/routes"} prefetch={false}>
-                      {preview ? "Edit route inventory" : "Browse unverified routes"}
+                      {preview ? "Edit route inventory" : "Explore unverified route map"}
                     </Link>
                   </div>
                 ) : (
