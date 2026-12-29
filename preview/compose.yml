@@ -1,0 +1,28 @@
+# Use with docker-compose.yml after the local stack is ready and npm run build succeeds.
+services:
+  commuter:
+    image: node:26-bookworm-slim
+    working_dir: /app
+    user: node
+    environment:
+      DATABASE_URL: "postgresql://asasakay_app:${DB_APP_PASSWORD}@db:5432/${DB_NAME}"
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ./package.json:/app/package.json:ro
+      - ./.next:/app/.next:ro
+      - ./public:/app/public:ro
+      - dependencies:/app/node_modules:ro
+      - generated:/app/generated:ro
+    command: node node_modules/next/dist/bin/next start -H 0.0.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+  phone:
+    image: nginx:alpine
+    ports:
+      - "${PREVIEW_IP:-127.0.0.1}:3443:443"
+    volumes:
+      - ./preview/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${HOME}/.local/state/asasakay/preview:/etc/nginx/preview:ro
+    depends_on:
+      - commuter

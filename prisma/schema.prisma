@@ -1,0 +1,151 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  previewFeatures     = ["views"]
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Preserve the PostGIS types, check constraints, grants and view in Prisma migrations.
+model Route {
+  code       String           @id
+  name       String
+  active     Boolean          @default(false)
+  source     String
+  verifiedOn DateTime?        @map("verified_on") @db.Date
+  directions RouteDirection[]
+
+  @@map("routes")
+}
+
+model RouteDirection {
+  id          String                  @id
+  routeCode   String                  @map("route_code")
+  label       String
+  destination String
+  path        Unsupported("geometry")
+  active      Boolean                 @default(false)
+  source      String
+  verifiedOn  DateTime?               @map("verified_on") @db.Date
+  route       Route                   @relation(fields: [routeCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  boardings   RouteBoardingPoint[]
+
+  @@unique([routeCode, label])
+  @@map("route_directions")
+}
+
+model BoardingPoint {
+  id           String                   @id
+  name         String
+  boardingSide String                   @map("boarding_side")
+  location     Unsupported("geography")
+  active       Boolean                  @default(false)
+  source       String
+  verifiedOn   DateTime?                @map("verified_on") @db.Date
+  boardings    RouteBoardingPoint[]
+
+  @@index([location], map: "boarding_points_location_gist", type: Gist)
+  @@map("boarding_points")
+}
+
+model RouteBoardingPoint {
+  directionId String         @map("direction_id")
+  pointId     String         @map("point_id")
+  sequence    Int
+  active      Boolean        @default(false)
+  source      String
+  verifiedOn  DateTime?      @map("verified_on") @db.Date
+  direction   RouteDirection @relation(fields: [directionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  point       BoardingPoint  @relation(fields: [pointId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([directionId, pointId])
+  @@unique([directionId, sequence])
+  @@index([pointId], map: "route_boarding_points_point_idx")
+  @@map("route_boarding_points")
+}
+
+// The inner joins preserve the link table's unique direction and point pair.
+view PublishedBoarding {
+  code         String
+  routeName    String                   @map("route_name")
+  directionId  String                   @map("direction_id")
+  label        String
+  destination  String
+  path         Unsupported("geometry")
+  pointId      String                   @map("point_id")
+  pointName    String                   @map("point_name")
+  boardingSide String                   @map("boarding_side")
+  location     Unsupported("geography")
+  sequence     Int
+
+  @@unique([directionId, pointId])
+  @@map("published_boardings")
+}
+
+// Better Auth owns the identity fields. Only the owner CLI can grant admin access.
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false) @map("email_verified")
+  image         String?
+  isAdmin       Boolean   @default(false) @map("is_admin")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  sessions      Session[]
+  accounts      Account[]
+
+  @@map("auth_users")
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("auth_sessions")
+}
+
+model Account {
+  id                    String    @id
+  issuer                String
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  password              String?
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  @@unique([issuer, accountId])
+  @@index([userId])
+  @@map("auth_accounts")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([identifier])
+  @@map("auth_verifications")
+}
