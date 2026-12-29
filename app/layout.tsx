@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 
@@ -13,7 +15,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geist.variable} antialiased`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {process.env.VERCEL === "1" && <>
+          <Analytics />
+          <SpeedInsights />
+        </>}
+      </body>
     </html>
   );
 }
