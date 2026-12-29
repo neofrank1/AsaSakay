@@ -55,7 +55,12 @@ export function useBaseMap(offline: boolean, fallback: () => void, onClick: (poi
       });
       map.once("load", () => {
         clearTimeout(timeout);
-        if (active) setView({ map, lib });
+        // A slow overview can finish after its fallback timeout. Restore
+        // the interactive controls when the map becomes usable.
+        if (active) {
+          setError(false);
+          setView({ map, lib });
+        }
       });
     }
     load().catch(() => {
