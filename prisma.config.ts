@@ -7,8 +7,9 @@ if (existsSync(".env")) process.loadEnvFile();
 const { DB_USER, DB_PASSWORD, DB_NAME, DB_HOST, DB_PORT } = process.env;
 const host = DB_HOST || "127.0.0.1";
 const port = DB_PORT || "5432";
+const tls = process.env.DB_SSL === "true" ? "?sslmode=require&sslaccept=strict" : "";
 const url = DB_USER && DB_PASSWORD && DB_NAME
-  ? `postgresql://${encodeURIComponent(DB_USER)}:${encodeURIComponent(DB_PASSWORD)}@${host}:${port}/${encodeURIComponent(DB_NAME)}`
+  ? `postgresql://${encodeURIComponent(DB_USER)}:${encodeURIComponent(DB_PASSWORD)}@${host}:${port}/${encodeURIComponent(DB_NAME)}${tls}`
   : undefined;
 
 export default defineConfig({

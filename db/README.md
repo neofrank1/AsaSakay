@@ -24,6 +24,41 @@ It can read identities, manage sessions, inspect inventory, edit route
 metadata, save direction drafts and review publication status across all
 four inventory tables. Only the owner provisions accounts and grants administrator access.
 
+## Neon
+
+Keep Docker's `.env` unchanged. Store the following settings in a private file
+outside the checkout, for example `~/.config/asasakay/neon.env` with mode `600`.
+Use the Neon **direct** owner connection string with pooling disabled. Generate
+each runtime password separately with `openssl rand -hex 24`.
+
+```dotenv
+DIRECT_URL=postgresql://OWNER:PASSWORD@ENDPOINT.REGION.aws.neon.tech/neondb?sslmode=require
+DB_APP_PASSWORD=
+DB_ADMIN_PASSWORD=
+```
+
+Run from a trusted shell. The wrapper validates the direct URL, requires TLS,
+and supplies the selected database settings only to the requested command.
+
+```sh
+neon_file="$HOME/.config/asasakay/neon.env"
+npm run db:neon -- "$neon_file" db:migrate
+npm run db:neon -- "$neon_file" db:migrate:status
+npm run db:neon -- "$neon_file" db:drafts
+```
+
+The migration prepares the two restricted roles, enables PostGIS, applies the
+schema and checks both logins. Let it create the roles. Keep the same passwords
+on subsequent runs. The optional draft import creates missing catalog entries
+before filling empty directions from Lugar.ph and OSM. It leaves them unpublished.
+For a new administrator, pipe a password as below and use
+`npm run db:neon -- "$neon_file" admin:create ops@example.com "Route Manager"`.
+
+In Vercel use the same branch and database with Neon's **pooled** hostname
+and `sslmode=verify-full`. Set `DATABASE_URL` for `asasakay_app` and
+`ADMIN_DATABASE_URL` for `asasakay_admin` with their respective passwords.
+Keep the owner URL out of the app and use separate credentials for previews.
+
 ## Administrator accounts
 
 Use Node.js 22.18+ and `npm ci` on the host. Start Compose and wait for

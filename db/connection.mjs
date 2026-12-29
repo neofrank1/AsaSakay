@@ -16,7 +16,8 @@ export function databaseClient(access = "owner") {
     database: DB_NAME,
     user,
     password,
-    connectionTimeoutMillis: 5000,
+    ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: true } : undefined,
+    connectionTimeoutMillis: process.env.DB_SSL === "true" ? 15000 : 5000,
   });
   return new PrismaClient({ adapter });
 }

@@ -9,6 +9,8 @@
     "lint": "eslint",
     "postinstall": "npm run db:generate",
     "db:generate": "prisma generate",
+    "db:neon": "node db/neon.mjs",
+    "db:drafts": "node --env-file-if-exists=.env --conditions=react-server db/inventory/import-drafts.mjs",
     "db:role": "node --env-file-if-exists=.env db/prepare-role.mjs",
     "db:migrate": "npm run db:role && prisma migrate deploy && node --env-file-if-exists=.env db/verify-access.mjs",
     "db:migrate:dev": "npm run db:role && prisma migrate dev",
