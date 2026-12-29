@@ -18,7 +18,8 @@ test("public map shows only catalog paths and unique unverified platforms", () =
     assert.ok(stop.coordinates.every(Number.isFinite));
   }
   for (const path of paths) {
-    assert.deepEqual(Object.keys(path).sort(), ["code", "coordinates"]);
+    assert.deepEqual(Object.keys(path).sort(), ["code", "coordinates", "stopIndexes", "toward"]);
+    assert.ok(path.stopIndexes.every((index) => stops[index].codes.includes(path.code)));
     assert.ok(path.coordinates.length > 1);
     assert.ok(path.coordinates.every(([lng, lat]) => lng > 123 && lng < 125 && lat > 10 && lat < 11));
   }

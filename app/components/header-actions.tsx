@@ -29,6 +29,7 @@ export function HeaderActions({ directory = false, demo = false }: { directory?:
               <Modal.Body>
                 <ol className="list-decimal pl-5 space-y-3">
                   <li>Share your current location or choose a starting point on the map.</li>
+                  {!demo && <li>Choose Add destination to search mapped stops or drop a second pin. Direct routes must pass near both points in travel order.</li>}
                   <li>Pick a search radius. Distances are straight lines to stops or route paths, so walking may take longer.</li>
                   <li>Select a route to see its path. Verified results include the boarding side and can be filtered by destination.</li>
                 </ol>

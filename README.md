@@ -238,6 +238,16 @@ catalog within the selected radius. **Unverified suggestions** appear
 separately and exclude routes already listed as verified. A path-only
 match shows the distance to the route line. It does not confirm a stop.
 
+Choose **Add destination** after setting a start. Search mapped stop
+names or use **Pin destination on map**. The radius applies at both ends.
+The finder checks a single path in recorded travel order and highlights
+the matching segment. It does not plan transfers or confirm drop-off
+points. Clear the destination to return to nearby results.
+
+On Vercel, the root layout loads Web Analytics and Speed Insights.
+Destination coordinates and search text stay in browser state and are
+excluded from the page URL and analytics events.
+
 MapLibre GL JS loads the [OpenFreeMap Liberty style](https://openfreemap.org/quick_start/)
 directly in the browser. No API key is required. Map requests reveal the
 viewed area to the tile provider. Precise starting coordinates go to the

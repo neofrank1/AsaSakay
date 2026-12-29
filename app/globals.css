@@ -447,3 +447,32 @@ h2 { font-size: 15px; font-weight: 640; letter-spacing: -.2px; }
   .public-search .suggestion-warning { padding: 9px 10px; }
   .public-search .suggestions .count { margin-top: 8px; }
 }
+
+.trip-picker {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 5px 0;
+  background: var(--tint);
+  color: var(--sea);
+  border-radius: 12px;
+}
+.trip-picker button { color: inherit; }
+.trip-trigger { flex: 1; min-width: 0; justify-content: flex-start; font-weight: 600; }
+.trip-trigger svg { flex-shrink: 0; }
+.trip-stops { max-height: 35dvh; overflow: auto; overscroll-behavior: contain; }
+.trip-stops button {
+  width: 100%;
+  height: auto;
+  padding: 10px 6px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--edge);
+  justify-content: space-between;
+  text-align: left;
+  white-space: normal;
+  color: var(--ink);
+}
+.trip-stops small { display: block; font-weight: 400; color: var(--sub); }
+.point.finish { background: #be3461; box-shadow: 0 0 0 5px #be34612b; }
+.finish span { background: #9f224c; }

@@ -50,15 +50,21 @@ export function routeCatalog() {
 export function unverifiedMap() {
   const paths = [];
   const stops = new Map();
+  const stopIndexes = new Map();
+  const trips = new Map();
   for (const { properties, geometry } of [
     ...readFeatures("lugar-cebu.geojson"), ...readFeatures("osm-preview.geojson"),
   ]) {
     const { number, code, name, osmNode } = properties;
     if (geometry.type === "LineString") {
-      paths.push({ code: number ?? code, coordinates: geometry.coordinates });
+      const path = { code: number ?? code, coordinates: geometry.coordinates, stopIndexes: [], toward: properties.destination || "" };
+      paths.push(path);
+      if (code) trips.set(`${code}/${properties.label}`, path);
     } else if (geometry.type === "Point" && osmNode && code) {
       // A single platform can serve multiple directions and routes.
       const stop = stops.get(osmNode) ?? { name, coordinates: geometry.coordinates, codes: [] };
+      if (!stops.has(osmNode)) stopIndexes.set(osmNode, stops.size);
+      trips.get(`${code}/${properties.label}`).stopIndexes.push(stopIndexes.get(osmNode));
       if (!stop.codes.includes(code)) stop.codes.push(code);
       stops.set(osmNode, stop);
     }
